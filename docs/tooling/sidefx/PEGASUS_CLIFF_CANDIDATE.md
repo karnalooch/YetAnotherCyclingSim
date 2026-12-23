@@ -124,8 +124,13 @@ volume transforms and sample coordinates. The original layered cache SHA-256 is
 The coordinator approved a **2m input adapter for derived cliffs only**, with
 source-relative measurements, separate categorical/validity sampling, unchanged
 FINAL0.5m, and literal original generator parameters. This adapter is
-**NOT IMPLEMENTED / NOT RUN at the Argon handoff**; no2m geometry, native flow,
-coverage completion or production acceptance is claimed.
+implemented and run on 2026-10-24 (input-2m, flow-2m-v1, extract-2m-v1, classes
+346/296/159; receipts in the local archive). The Houdini fresh reopen passed for class
+346, and three classes were imported into UE 5.7 and saved. No UE reopen, coverage or
+acceptance is claimed. OPEN, not corrected: three hashes in this record do not match
+the receipts on disk (`input_preparation.json` record `8783e1f1...`, disk `4e3cfc66...`;
+`cliffs.bgeo.sc` record `0b98407e...`, disk `5bd78888...`; producer record `ec8eb3d3...`,
+disk `a0505feb...`, extraction receipt `c593358d...`).
 
 The original Split HDA (`b40d2878...`) was also cooked on the complete class0
 pilot. It preserves exact ordered P, Cd, vertex N and oriented topology bytes,
@@ -137,7 +142,7 @@ generator's peak memory. Evidence:
 
 ## Current status
 
-**PAUSED: 92 / 178 raw candidate windows validated; 86 remain.** The raw layer
+**PAUSED for the 0.5 m window layer: 92 / 178 raw candidate windows validated; 86 remain.** The 2 m extraction ran separately; its 3 classes are UE candidates, not admitted. The raw layer
 uses provisional 2D road exclusion, which is not valid production clearance for
 tunnels or overhanging rock. Full-route generation and world admission are open.
 There is **no final spire/overhang proof**. The isolated native UE preview was a
