@@ -14,6 +14,16 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[2]
 GATES = REPO / "docs/tooling/sidefx/PEGASUS_L07_GATES_20261022.json"
 PLAN = REPO / "docs/tooling/sidefx/PEGASUS_L07_FINALE_20261022.md"
+RUN_URL = re.compile(
+    r"https://github\.com/karnalooch/YetAnotherCyclingSim/actions/runs/[0-9]+"
+)
+TRUST_LABELS = {
+    "SOURCE_VERIFIED",
+    "NATIVE_VERIFIED",
+    "YACS_ADAPTATION",
+    "INFERRED",
+    "UNKNOWN",
+}
 VALID_STATUS = {"PASS_BOUNDED", "PASS_DIAGNOSTIC", "PASS_FULL", "BLOCKED", "DEFERRED"}
 
 
@@ -41,14 +51,24 @@ class Lesson07PlanTests(unittest.TestCase):
         for row in gates:
             self.assertTrue(row["title"].strip())
             self.assertTrue(row["not_proven"].strip())
+            # verified_runs are CI runs that anyone can open; a local path is not evidence
+            # a reviewer can check, so it lives in local_receipts_not_in_repo instead.
+            self.assertTrue(
+                all(RUN_URL.fullmatch(url) for url in row["verified_runs"]),
+                row["id"],
+            )
             self.assertTrue(
                 all(
-                    url.startswith(
-                        "https://github.com/karnalooch/YetAnotherCyclingSim/actions/runs/"
-                    )
-                    for url in row["verified_runs"]
-                )
+                    url.startswith("local://")
+                    for url in row.get("local_receipts_not_in_repo", [])
+                ),
+                row["id"],
             )
+            if row["status"] == "PASS_FULL":
+                self.assertTrue(
+                    row["verified_runs"],
+                    f"{row['id']}: PASS_FULL needs at least one verified CI run",
+                )
 
     def test_phase_order_and_dag_acyclic(self) -> None:
         plan = load_plan()
@@ -103,11 +123,38 @@ class Lesson07PlanTests(unittest.TestCase):
                 "coast_sand_rocks_02",
             ],
         )
-        self.assertEqual(cc0["ue_ordp_packing_until_resolved"], "UNKNOWN")
+        self.check_ordp_packing_claim(cc0["ue_ordp_packing_until_resolved"])
         self.assertIs(cc0["demo_terrain_resolution_2016_applies_to_real_16000"], False)
         self.assertIs(
             cc0["nonzero_demo_displacement_may_modify_accepted_height"], False
         )
+
+    def check_ordp_packing_claim(self, claim: str) -> None:
+        """A packing claim must carry a proof label; SOURCE_VERIFIED must be in the cited file."""
+        label = re.match(r"[A-Z_]+", claim)
+        self.assertIsNotNone(label, claim)
+        self.assertIn(label.group(0), TRUST_LABELS)
+        if label.group(0) == "SOURCE_VERIFIED":
+            cited = re.findall(r"\((docs/[^)\s]+)\)", claim)
+            self.assertTrue(cited, "SOURCE_VERIFIED must name its evidence file")
+            packing = claim.split(":", 1)[1].split("(")[0].strip()
+            for name in cited:
+                text = (REPO / name).read_text(encoding="utf-8")
+                self.assertIn(packing, text, f"{name} does not contain: {packing}")
+        else:
+            # the original engine swizzle is not assumed; only an adaptation may be stated
+            self.assertIn("UNKNOWN", claim)
+
+    def test_ordp_claim_check_rejects_unsupported_source_verified(self) -> None:
+        contract = "docs/assets/lesson07-sidefx-source-20261021/one-to-one-material-contract.json"
+        with self.assertRaises(AssertionError):
+            self.check_ordp_packing_claim(
+                f"SOURCE_VERIFIED: R=AO, G=Roughness, B=Displacement ({contract})"
+            )
+        with self.assertRaises(AssertionError):
+            self.check_ordp_packing_claim("R=AO, G=Roughness")
+        with self.assertRaises(AssertionError):
+            self.check_ordp_packing_claim("YACS_ADAPTATION: R=AO, G=Roughness")
 
     def test_technical_pass_requires_every_verified_gate_and_visual_approval(
         self,
