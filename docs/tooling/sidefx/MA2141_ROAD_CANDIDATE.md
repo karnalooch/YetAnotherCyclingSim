@@ -11,9 +11,11 @@ source-derived surface. The old DTM-derived vertical artifact is not reused.
 See [BTIB continuation](#btib-2021-source-footprints-and-native-full-route-candidate).
 
 This does not establish road/Landscape contact, an admitted physics profile or
-complete canonical-axis coverage. The original CartoCiudad axis has 86 misses
-against the selected source footprints; the urban terminal lacks a polygonal
-surface in this product, while another interval requires alignment comparison.
+complete canonical-axis coverage. On the same axis (profile `193946d2`, 6,584 probes,
+about 2 m step): `btib1` (13 BTIB 2021 survey polygons) has 6,498 / 6,584 hits, 86 misses;
+`btib2` (adds the clipped 7664 and the ortho-interpreted urban terminal 990109, which is
+not a survey) has 6,551 / 6,584 hits, 33 misses. This is coverage only, `contact_pass=false`.
+Another interval still requires alignment comparison.
 At the crossing, a topmost vertical ray does not identify the lower road level.
 The historical full-route DTM mesh remains quarantined. The first-100m slab and
 the later five-metre-width fallback are retained diagnostic evidence only.
@@ -830,7 +832,7 @@ Actual output: `D:/yacs/work/ma2141-road-owner-20261024-btib1/`.
   enabled; Unreal conversion requires separate measured readback.
 
 The 6,584 original canonical station observations were ray-tested against these
-native triangles: **6,498 hits / 86 misses**. All 3,864 part-3 observations hit,
+native triangles (`btib1`; `btib2` reaches 6,551 / 6,584, see below): **6,498 hits / 86 misses**. All 3,864 part-3 observations hit,
 including all 107 formerly excluded cleft observations (171.000610–190.660278 m).
 At the exact two points of the historical 73.19 m drop, native road Z is now
 **172.003235 → 171.954102 m**. This correction comes from original 3D road
@@ -867,9 +869,10 @@ must be verified before using it to replace a missing profile sample. A nearest
 curve may be another hairpin arm; an arbitrary distance gate is not source
 admission. No street-width measurement is supplied by a centreline.
 
-Unreal import, native contact/collision, saved consumer, fresh consumer reopen,
-whole-road visual acceptance and road/physics admission remain **NOT RUN** by
-this producer. Performance remains `DEFERRED_AFTER_M3`, `performance_pass: false`.
+Native contact/collision, fresh consumer reopen, whole-road visual acceptance and
+road/physics admission remain **NOT RUN** by this producer. BTIB2 was imported into
+UE 5.7 and saved on 2026-10-24 (see the UE 5.7 section below); reopen not proven;
+contact not passed; not admitted. Performance remains `DEFERRED_AFTER_M3`, `performance_pass: false`.
 
 ## Transfer checkpoint: Argon continuation, 2026-10-24
 
@@ -1062,7 +1065,7 @@ into the night-time UE 5.7 consumer (`D:/yacs/work/lesson07-readback-39439835210
 ### 3. Bounded reversible `Road_Earthworks` adapter (`btib-earthworks`) and UE 5.7 integration
 
 - **Bounded reversible HeightField adapter (`D:/yacs/work/ma2141-road-owner-20261024-btib2-earthworks`):**
-  - Partitions `btib2` into `6,476` valid contact triangles (`|residual| <= 5.0 m`) and `106` excluded
+  - Partitions `btib2` into `6,476` triangles within the 5.0 m residual limit (not contact; `|residual| <= 5.0 m`) and `106` excluded
     cleft/bridge structure triangles (`|residual| > 5.0 m`), projects the `-0.10 m` road underside into
     a tight crop (`2071 × 2581`) of `height_piece_0.bgeo.sc` (`79,140` modified voxels), and proves
     `outside_mask_max_delta_m = 0.0`, `forbidden_cleft_structure_max_delta_m = 0.0`,
