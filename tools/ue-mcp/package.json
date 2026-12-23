@@ -24,7 +24,8 @@
       "proxy-addr": "2.0.8",
       "@modelcontextprotocol/sdk": "1.31.0",
       "body-parser": "2.4.0",
-      "zod": "4.6.6"
+      "cross-spawn": "7.1.1",
+      "ws": "8.23.0"
     }
   },
   "overrides": {
@@ -32,6 +33,7 @@
     "proxy-addr": "2.0.8",
     "@modelcontextprotocol/sdk": "1.31.0",
     "body-parser": "2.4.0",
-    "zod": "4.6.6"
+    "cross-spawn": "7.1.1",
+    "ws": "8.23.0"
   }
 }
