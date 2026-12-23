@@ -10,6 +10,7 @@ import json
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 GATES = REPO / "docs/tooling/sidefx/PEGASUS_L07_GATES_20261022.json"
@@ -17,14 +18,20 @@ PLAN = REPO / "docs/tooling/sidefx/PEGASUS_L07_FINALE_20261022.md"
 RUN_URL = re.compile(
     r"https://github\.com/karnalooch/YetAnotherCyclingSim/actions/runs/[0-9]+"
 )
-TRUST_LABELS = {
-    "SOURCE_VERIFIED",
-    "NATIVE_VERIFIED",
-    "YACS_ADAPTATION",
-    "INFERRED",
-    "UNKNOWN",
-}
 VALID_STATUS = {"PASS_BOUNDED", "PASS_DIAGNOSTIC", "PASS_FULL", "BLOCKED", "DEFERRED"}
+# The one reviewed packing statement. Any other wording needs a new review here.
+APPROVED_ORDP_CLAIM = (
+    "YACS_ADAPTATION: replacement CC0 maps packed R=AO, G=Roughness, "
+    "B=Displacement, A=AO (G08 receipt f6-ordp-slice-manifest.json, local only). "
+    "The original engine ORDp swizzle is UNKNOWN: "
+    "docs/assets/lesson07-sidefx-source-20261021/one-to-one-material-contract.json "
+    "holds no sampler swizzle."
+)
+# The document words two open gates differently from the JSON status.
+DOCUMENT_STATUS = {
+    ("G11", "PENDING OWNER REVIEW"): "BLOCKED",
+    ("G12", "DEFERRED AFTER M3"): "DEFERRED",
+}
 
 
 def load_plan() -> dict:
@@ -134,38 +141,41 @@ class Lesson07PlanTests(unittest.TestCase):
                 "coast_sand_rocks_02",
             ],
         )
-        self.check_ordp_packing_claim(cc0["ue_ordp_packing_until_resolved"])
+        self.assertEqual(cc0["ue_ordp_packing_until_resolved"], APPROVED_ORDP_CLAIM)
         self.assertIs(cc0["demo_terrain_resolution_2016_applies_to_real_16000"], False)
         self.assertIs(
             cc0["nonzero_demo_displacement_may_modify_accepted_height"], False
         )
 
-    def check_ordp_packing_claim(self, claim: str) -> None:
-        """A packing claim must carry a proof label; SOURCE_VERIFIED must be in the cited file."""
-        label = re.match(r"[A-Z_]+", claim)
-        self.assertIsNotNone(label, claim)
-        self.assertIn(label.group(0), TRUST_LABELS)
-        if label.group(0) == "SOURCE_VERIFIED":
-            cited = re.findall(r"\((docs/[^)\s]+)\)", claim)
-            self.assertTrue(cited, "SOURCE_VERIFIED must name its evidence file")
-            packing = claim.split(":", 1)[1].split("(")[0].strip()
-            for name in cited:
-                text = (REPO / name).read_text(encoding="utf-8")
-                self.assertIn(packing, text, f"{name} does not contain: {packing}")
-        else:
-            # the original engine swizzle is not assumed; only an adaptation may be stated
-            self.assertIn("UNKNOWN", claim)
-
-    def test_ordp_claim_check_rejects_unsupported_source_verified(self) -> None:
+    def test_ordp_claim_accepts_only_the_approved_sentence(self) -> None:
         contract = "docs/assets/lesson07-sidefx-source-20261021/one-to-one-material-contract.json"
-        with self.assertRaises(AssertionError):
-            self.check_ordp_packing_claim(
-                f"SOURCE_VERIFIED: R=AO, G=Roughness, B=Displacement ({contract})"
-            )
-        with self.assertRaises(AssertionError):
-            self.check_ordp_packing_claim("R=AO, G=Roughness")
-        with self.assertRaises(AssertionError):
-            self.check_ordp_packing_claim("YACS_ADAPTATION: R=AO, G=Roughness")
+        document = "docs/tooling/sidefx/PEGASUS_L07_FINALE_20261022.md"
+        packing = "R=AO, G=Roughness, B=Displacement"
+        for claim in (
+            f"SOURCE_VERIFIED: {packing} ({contract})",
+            "R=AO, G=Roughness",
+            "YACS_ADAPTATION: R=AO, G=Roughness",
+            f"SOURCE_VERIFIED: {packing} ({document})",
+            f"SOURCE_VERIFIED: ({contract}) {packing}",
+            f"NATIVE_VERIFIED: original engine swizzle is {packing}; nothing UNKNOWN",
+            "INFERRED: A=AO, not UNKNOWN",
+        ):
+            with self.subTest(claim=claim):
+                plan = load_plan()
+                plan["source_adaptations"]["ue_ordp_packing_until_resolved"] = claim
+                with patch.dict(globals(), load_plan=lambda plan=plan: plan):
+                    with self.assertRaises(AssertionError):
+                        self.test_exact_cc0_roles_and_no_assumed_ordp_channels()
+
+    def test_document_shows_the_same_gate_status(self) -> None:
+        rows = re.findall(
+            r"(?m)^\| (G\d\d) \| ([^|]+?) \|", PLAN.read_text(encoding="utf-8")
+        )
+        shown = {gate: DOCUMENT_STATUS.get((gate, text), text) for gate, text in rows}
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(
+            shown, {row["id"]: row["status"] for row in load_plan()["gates"]}
+        )
 
     def test_technical_pass_requires_every_verified_gate_and_visual_approval(
         self,
