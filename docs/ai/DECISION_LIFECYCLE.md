@@ -17,6 +17,8 @@ For disputes, record `decision_id`, `scope`, `status` (ACTIVE/SUPERSEDED/HISTORI
 
 `HOUDINI_SIDEFX_PRIMARY_20261016` is ACTIVE, sourced from the owner's explicit local task instructions, with authority in the [World Building Bible](../WORLD_BUILDING_BIBLE.md) and [Houdini/SideFX workflow](../tooling/sidefx/README.md). It supersedes native-first producer selection and the blanket freeze only for the separate fresh terrain candidate. Its scope is Houdini-based source-traceable world authoring; the immediate deliverable is terrain only. Review gates remain recipe cook/reload, source-delta and eventual scoped consumer proof; it grants no production admission or scene deletion.
 
+Working interpretation, to be confirmed by the owner (read together with the `HOUDINI_SIDEFX_PRIMARY_20261016` row above, which is not deleted): Houdini is the primary tool for procedural world geometry but does not block Unreal (owner, 2026-12-18; replaces the older "Houdini First" wording where they differ). Exception of 2026-12-23: sculpting existing walls and steep ground beside the route may be done in Unreal; no new generator and no change to the road, contact zone, old map or source data. See points 8-9 of [M3 world operations](policies/M3_WORLD_OPERATIONS.md).
+
 ## Guarded examples (2026-10-10; historical scope retained)
 - #363 is accepted; #384 remains the bounded official Epic MCP spike before #364. It is not general permission to control/modify world truth.
 - Performance is measured after assembled M3 under the 2026-10-09 directive: record `DEFERRED_AFTER_M3` / `performance_pass: false`. Whole-area visual, native, exact-SHA and protected CI gates still apply.

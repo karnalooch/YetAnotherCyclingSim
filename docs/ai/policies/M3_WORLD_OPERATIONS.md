@@ -4,6 +4,47 @@
 
 > Scoped policy migrated from original root AGENTS.md (blob `c4c75a9e92088195a7aad1c72c849ac9482d1462`). Read only for applicable work. Current domain SSOT and owner decisions take precedence over superseded chronology.
 
+### Tool responsibility split: Houdini, Python, Unreal — 2026-12-18 (owner decision)
+
+This supersedes the 2026-10-16 "Houdini-first" executor wording and the
+2026-10-20 "Houdini FIRST" restatement wherever they differ. Earlier text is
+kept as history. Source: owner decision 2026-12-18, option B of
+`work/yacs-studio-20261218/studio03/FABLE_PROPOSAL_houdini_python_unreal_split_v1.md` §3.
+
+Houdini remains the primary tool for procedural creation of world geometry.
+Python prepares data, computes and validates. Unreal handles integration,
+rendering, vegetation and materials. Changing responsibility for terrain and
+road generation requires owner approval of the architecture.
+
+Clarifications:
+
+1. Authority is data, not a tool. Height: LiDAR DTM. Road XY, width and levels:
+   BTIB. Frame: EPSG:25831, metres. No tool may alter these to fit its output.
+2. Road physics reads only the route and Road Physics Profile contract. It is
+   never derived from Houdini output, Landscape, meshes or PCG.
+3. Vegetation, ground and Landscape materials and the placement of small
+   scatter are authored in Unreal (plan decision D2, 2026-12-11; approved in
+   writing by the owner 2026-12-18). Houdini is not required for them and does
+   not block Unreal look sessions.
+4. Recorded existing producers stay as they are. Their scope is not extended
+   before the architecture is approved:
+   a. Pegasus terrain, cliffs and the T05 rock HDA: Houdini.
+   b. Road sections and cut/fill rasters: work/road_template_v1 (Python).
+   c. Fresh-map height with baked earthworks, and masks: work/tools/terrain
+      (Python, from the DTM).
+   d. Ma-2141 road/contact repair: native UE/PCG (owner decision 2026-10-25).
+5. No new terrain, road or world generator is started in any tool before the
+   architecture is approved. work/world_gen (G0) is a frozen research prototype
+   and an input to that design, not a producer.
+6. Each layer of a map has exactly one producer. A geometry defect is fixed at
+   its producer. It is never hidden by material, vegetation, lighting or offset.
+7. Whether Houdini is limited to cliffs and rocks, and whether it stays on the
+   mandatory build path, is decided with the architecture (STUDIO-04), not here.
+   The 2026-12-13 direction applies narrowly: Houdini does not block Unreal
+   sessions or offline work.
+8. Owner decision 2026-12-23 (priority): "maksymalnie nanite i pcg w ue 5.9 to priorytet absolutny". Rules: `work/yacs-studio-20261218/grafik/NANITE_PCG_PRIORITY_v1.md`. Not an approval of any look, map save or generator.
+9. Owner decision 2026-12-23 (exception to option B of 2026-12-18): "jeżeli dasz radę poprawić geometrię teraz bez houdiniego w ue to robimy w ue". Scope: wall relief and steep terrain form near the route only; Houdini stays allowed, is not required and blocks nothing. Not covered: a new terrain, road or world generator, the road and its contact zone, the old consumer map, source LiDAR/DTM data. Scope text: `work/yacs-studio-20261218/grafik/WALL_GEOMETRY_IN_UE_v1.md`. Not an approval of any look, map save or generator.
+
 ### Houdini-first rebuild and SideFX source fidelity — 2026-10-16
 
 The owner explicitly selected Houdini as the primary terrain/road/world authoring executor and requested traceable use of the original SideFX tutorials, transcripts and supplied HIP/HDA materials. Follow the [Houdini/SideFX workflow](../../../docs/tooling/sidefx/README.md) and its complete source concordance. Do not substitute a custom generator; research an official SideFX solution for a missing stage, then stop the dependent work if the gap remains unresolved.
