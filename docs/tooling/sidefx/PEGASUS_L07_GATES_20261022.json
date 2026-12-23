@@ -391,6 +391,9 @@
       "local_receipts_not_in_repo": [
         "local://D:/yacs/work/lesson07-cc0-scree-audit/2026102201-1/native-scree-audit.json"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-cc0-scree-audit/2026102201-1/native-scree-audit.json": "NOT_FOUND"
+      },
       "not_proven": "Stage3 georegistration/voxels and ginfo header ('1 Volume', '(scree_mask)') verified; stage4c_cliff.bgeo.sc (4,308,246,202 B) stream-hashed (sha256: 6a34c44b24344019fc60e4d8fa17131630da0d9cf1b771493f81bd285e7efbe6), historical Stage4C upstream receipt remains diagnostic."
     },
     {
@@ -410,6 +413,12 @@
         "local://D:/yacs/work/lesson07-cc0-real-material/2026102213-1/real-material-canary.json",
         "local://D:/yacs/work/lesson07-cc0-real-material/2026102214-1/real-material-canary.json"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-cc0-real-material/2026102211-1/real-material-canary.json": "12194dc6003ebb1c8bfe7e5a7296e5b04c86b91368ae599efdc029734db7b567",
+        "local://D:/yacs/work/lesson07-cc0-real-material/2026102212-1/real-material-canary.json": "e8b38a701291e155d387faaf3ccdea75b721ab8fe018a8541ec0f338a1a9d7a5",
+        "local://D:/yacs/work/lesson07-cc0-real-material/2026102213-1/real-material-canary.json": "c703b12bc693f6a5838e101d97d69d700b80cf3698f2fd56d07f9a835a37ea02",
+        "local://D:/yacs/work/lesson07-cc0-real-material/2026102214-1/real-material-canary.json": "1d4665cef6bc114da9eea8d75085150faa8d5d20ed7546091bec0d3a04d2c27c"
+      },
       "not_proven": "Five original material HDAs (with Grass Curl Amp=100, Element Size=100) cooked and reopened across 3 real 256x256 sites (Scree, Coastal Sand, Steep Cliff Cove) with 0 black RGB pixels and exact height/Alpha/mask preservation."
     },
     {
@@ -431,6 +440,12 @@
         "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102213-1/exposure-curvature-proof.json",
         "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102215-1/exposure-curvature-proof.json"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102211-1/exposure-curvature-proof.json": "NOT_FOUND",
+        "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102212-1/exposure-curvature-proof.json": "NOT_FOUND",
+        "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102213-1/exposure-curvature-proof.json": "NOT_FOUND",
+        "local://D:/yacs/work/lesson07-exposure-curvature-native/2026102215-1/exposure-curvature-proof.json": "NOT_FOUND"
+      },
       "not_proven": "Complete 5-Material + 6-Tint + Visualize4 -> Mask12 (Exposure 145m, 16 searches) -> Tint5 -> Mask13 (Curvature 0.18) -> Tint6 chain verified across all 3 real 256x256 semantic sites and in 16000x16000 full-domain producer with 304-voxel (152m) halo; unobserved ramp endpoints remain explicitly documented as YACS_ADAPTATION."
     },
     {
@@ -447,6 +462,10 @@
         "local://D:/yacs/work/lesson07-cc0-real-material/2026102212-1/real-material-canary.json",
         "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/03_limestone_cliffs_lit.png"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-cc0-real-material/2026102212-1/real-material-canary.json": "e8b38a701291e155d387faaf3ccdea75b721ab8fe018a8541ec0f338a1a9d7a5",
+        "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/03_limestone_cliffs_lit.png": "NOT_FOUND"
+      },
       "not_proven": "A/B comparison of author cliff tint vs masked neutral dark-gray limestone adaptation (RGB 0.876, 0.991, 1.178 + neutral Rec.709 2K cliff slice) verified in Houdini and UE Lit with 0 black pixels; owner visual signoff pending in G11."
     },
     {
@@ -464,6 +483,11 @@
         "local://D:/yacs/work/lesson07-cc0-real-crops/2026102206-1/real-source-verified.json",
         "local://D:/yacs/work/lesson07-cc0-real-crops/2026102204-1/real-source-verified.json"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-valid-sand-sites/2026102206-1/sand-height-alpha-site.json": "NOT_FOUND",
+        "local://D:/yacs/work/lesson07-cc0-real-crops/2026102206-1/real-source-verified.json": "1dabc84882ddc5714c4d978de0da7ff1c5ec37524ea63e1e7ea7a2e98b9aae2f",
+        "local://D:/yacs/work/lesson07-cc0-real-crops/2026102204-1/real-source-verified.json": "863dcde2e12b9f3c8f4274e293245c06ad2d865160e8eb0dcc7eb8b65dad7320"
+      },
       "not_proven": "None — all 3 distinct 256x256 sites (Scree [8089,11688], Coastal Sand Beach [7712,10880] with 50,929 sand voxels on dry valid Alpha=65,536, and Steep Limestone Cove [9600,12000] with 61,662 cliff voxels and 8,641 scree voxels) extracted, reopened, and cooked natively."
     },
     {
@@ -479,7 +503,11 @@
         "local://D:/yacs/work/lesson07-full-domain-producer/2026102232-1/f4-full-domain-tiles.json",
         "local://D:/yacs/work/lesson07-full-domain-producer/2026102232-1/f5-idmap-color-export-manifest.json"
       ],
-      "not_proven": "Only local receipts that are not in the repository and carry no SHA-256 (see local_receipts_not_in_repo); no Actions run. Claimed before: None — all 16 tiles (4x4 of 4000x4000 core + 304-voxel / 152m halo = 256,000,000 samples, 100% coverage, 0 black valid pixels) cooked in isolated hython processes, seam-checked, and exported as registered 16000x16000 T_PE_Terrain_Color.png (sha256: 139975e0927c655f08396d47cf54958210661a3e6f94d3177f8c39e6d67caf82) and 5-class T_PE_Terrain_IDMap.png (sha256: a76aac2e84dd44fc6a1ca1c57c23233550ce505cb46d40af9d5b39c422bd1d38)."
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-full-domain-producer/2026102232-1/f4-full-domain-tiles.json": "59318bae421acbedef0f5428b922c89ccdc6ad8dcecd7d555dc7a690ad1532c7",
+        "local://D:/yacs/work/lesson07-full-domain-producer/2026102232-1/f5-idmap-color-export-manifest.json": "45a5b968fc7d732f3a2422d0f2bf4050c616efe1696a3233321cca205156041a"
+      },
+      "not_proven": "No Actions run and no independent review. The receipts are local files, not in the repository; the ones found in the 2026-12-21 archive are hashed in local_receipt_sha256, NOT_FOUND marks a file that could not be located. Claimed before: None — all 16 tiles (4x4 of 4000x4000 core + 304-voxel / 152m halo = 256,000,000 samples, 100% coverage, 0 black valid pixels) cooked in isolated hython processes, seam-checked, and exported as registered 16000x16000 T_PE_Terrain_Color.png (sha256: 139975e0927c655f08396d47cf54958210661a3e6f94d3177f8c39e6d67caf82) and 5-class T_PE_Terrain_IDMap.png (sha256: a76aac2e84dd44fc6a1ca1c57c23233550ce505cb46d40af9d5b39c422bd1d38)."
     },
     {
       "id": "G08",
@@ -493,7 +521,11 @@
         "local://D:/yacs/work/lesson07-ue-slices-v1/2026102242-1/f6-ordp-slice-manifest.json",
         "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f6-array-import-proof.json"
       ],
-      "not_proven": "Only local receipts that are not in the repository and carry no SHA-256 (see local_receipts_not_in_repo); no Actions run. Claimed before: None — 15 2048x2048 RGBA8 slices packed in exact owner slot order (0: mossy_rock, 1: sparse_grass, 2: gravel_floor_02, 3: dark_rock_02, 4: coast_sand_rocks_02) with R=AO, G=Roughness, B=Displacement and imported into TA_Colour_Unified (sRGB, TC_Default), TA_Normal_Unified (Linear, TC_Normalmap), and TA_Masks_Unified (Linear, TC_Masks) with native UE readback."
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-ue-slices-v1/2026102242-1/f6-ordp-slice-manifest.json": "1c997e16b16739df4284f8de4a1ef9ff817b1b15fea7cda2a6add97cfeef700e",
+        "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f6-array-import-proof.json": "NOT_FOUND"
+      },
+      "not_proven": "No Actions run and no independent review. The receipts are local files, not in the repository; the ones found in the 2026-12-21 archive are hashed in local_receipt_sha256, NOT_FOUND marks a file that could not be located. Claimed before: None — 15 2048x2048 RGBA8 slices packed in exact owner slot order (0: mossy_rock, 1: sparse_grass, 2: gravel_floor_02, 3: dark_rock_02, 4: coast_sand_rocks_02) with R=AO, G=Roughness, B=Displacement and imported into TA_Colour_Unified (sRGB, TC_Default), TA_Normal_Unified (Linear, TC_Normalmap), and TA_Masks_Unified (Linear, TC_Masks) with native UE readback."
     },
     {
       "id": "G09",
@@ -507,7 +539,10 @@
       "local_receipts_not_in_repo": [
         "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f7-candidate-mi-parameter-report.json"
       ],
-      "not_proven": "Only local receipts that are not in the repository and carry no SHA-256 (see local_receipts_not_in_repo); no Actions run. Claimed before: None — isolated candidate /Game/Generated/YACS/Lesson07_Unified/Materials/Candidate_20261022/MI_Landscape_Instance_PegasusFinale parented to M_Landscape_YACS compiled cleanly (153 VS / 576 PS instructions) with full readback of final video parameters and Sa Calobra registration (Terrain Resolution=16000, Scale=50, Offset=(-8000,-8000,0,0), UV Rotate=0, Num IDmap Layers=5)."
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f7-candidate-mi-parameter-report.json": "NOT_FOUND"
+      },
+      "not_proven": "No Actions run and no independent review. The receipts are local files, not in the repository; the ones found in the 2026-12-21 archive are hashed in local_receipt_sha256, NOT_FOUND marks a file that could not be located. Claimed before: None — isolated candidate /Game/Generated/YACS/Lesson07_Unified/Materials/Candidate_20261022/MI_Landscape_Instance_PegasusFinale parented to M_Landscape_YACS compiled cleanly (153 VS / 576 PS instructions) with full readback of final video parameters and Sa Calobra registration (Terrain Resolution=16000, Scale=50, Offset=(-8000,-8000,0,0), UV Rotate=0, Num IDmap Layers=5)."
     },
     {
       "id": "G10",
@@ -520,6 +555,9 @@
       "local_receipts_not_in_repo": [
         "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f8-lit-gallery-manifest.json"
       ],
+      "local_receipt_sha256": {
+        "local://D:/yacs/work/lesson07-ue-finale-proofs/2026102251-1/f8-lit-gallery-manifest.json": "NOT_FOUND"
+      },
       "not_proven": "10 fresh 1920x1080 Lit and Neutral/Alpha screenshots captured across all 8 required views on L_SaCalobra_Lesson07 with map bytes unchanged (sha256: 61aa69146ce6822b20d0d2ffe93e6840ce238b941fea3f5ae955c0e15a7814f7); final owner visual signoff pending in G11."
     },
     {

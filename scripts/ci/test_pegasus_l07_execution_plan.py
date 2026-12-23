@@ -64,6 +64,17 @@ class Lesson07PlanTests(unittest.TestCase):
                 ),
                 row["id"],
             )
+            hashes = row.get("local_receipt_sha256", {})
+            self.assertEqual(
+                set(hashes), set(row.get("local_receipts_not_in_repo", [])), row["id"]
+            )
+            self.assertTrue(
+                all(
+                    value == "NOT_FOUND" or re.fullmatch(r"[a-f0-9]{64}", value)
+                    for value in hashes.values()
+                ),
+                row["id"],
+            )
             if row["status"] == "PASS_FULL":
                 self.assertTrue(
                     row["verified_runs"],
