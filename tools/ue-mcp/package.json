@@ -22,12 +22,16 @@
     "security_overrides": {
       "fast-uri": "3.1.8",
       "proxy-addr": "2.0.8",
-      "@modelcontextprotocol/sdk": "1.31.0"
+      "@modelcontextprotocol/sdk": "1.31.0",
+      "body-parser": "2.4.0",
+      "zod": "4.6.6"
     }
   },
   "overrides": {
     "fast-uri": "3.1.8",
     "proxy-addr": "2.0.8",
-    "@modelcontextprotocol/sdk": "1.31.0"
+    "@modelcontextprotocol/sdk": "1.31.0",
+    "body-parser": "2.4.0",
+    "zod": "4.6.6"
   }
 }
