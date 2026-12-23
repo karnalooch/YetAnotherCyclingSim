@@ -20,6 +20,7 @@ import check_state as cs
 HEAD = "a1b2c3d4" + "e5f6a7b8" * 4
 OLD = "0123abcd" + "9999aaaa" * 4
 RULES = ("SHA-LINK", "VERSION", "CURRENT", "KEYNUM", "CLAIM-PAIR", "MAP-SHA")
+FILE_RULES = ("PATH-MISSING", "SHA-FILE", "LINK-BROKEN", "ENGINE-DUP", "PIN-DUP")
 
 
 class Env:
@@ -65,7 +66,11 @@ class Env:
         with contextlib.redirect_stdout(out):
             code = cs.main(args + list(extra))
         lines = out.getvalue().splitlines()
-        found = [x.split(" | ")[0] for x in lines if x.split(" | ")[0] in RULES]
+        found = [
+            x.split(" | ")[0].split()[-1]
+            for x in lines
+            if x.split(" | ")[0].split()[-1] in RULES
+        ]
         return code, sorted(found), [x for x in lines if x.startswith("NOT RUN")]
 
 
@@ -199,6 +204,105 @@ class CheckStateTests(unittest.TestCase):
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual(cs.main(["--status-file", missing]), 2)
             self.assertEqual(cs.main(["--doc-sha", "abc"]), 2)
+
+
+class FileRulesTests(unittest.TestCase):
+    """Each case plants one fault in a temporary tree and expects exactly that rule."""
+
+    def setUp(self) -> None:
+        self.dir = Path(tempfile.mkdtemp(prefix="check_state_files_"))
+        self.addCleanup(shutil.rmtree, self.dir, ignore_errors=True)
+        self.base = self.dir / "root"
+        (self.base / "work" / "run1").mkdir(parents=True)
+        (self.base / "work" / "run1" / "a.txt").write_bytes(b"hello\n")
+        (self.base / "work" / "doc.md").write_text("# d\n", encoding="utf-8")
+        self.sha = hashlib.sha256(b"hello\n").hexdigest()
+
+    def scan(self, text: str, extra=()):
+        status = self.base / "STATUS.md"
+        status.write_text(text, encoding="utf-8")
+        out = io.StringIO()
+        args = ["--status-file", str(status), "--base", str(self.base), *extra]
+        with contextlib.redirect_stdout(out):
+            code = cs.main(args)
+        lines = [
+            x
+            for x in out.getvalue().splitlines()
+            if x.split(" | ")[0].split()[-1] in FILE_RULES
+        ]
+        return code, lines
+
+    def test_clean(self) -> None:
+        text = (
+            "# now\n- `work/run1/a.txt` sha256 `%s` and [d](work/doc.md)\n" % self.sha
+        )
+        self.assertEqual(self.scan(text), (0, []))
+
+    def test_missing_path_is_fail(self) -> None:
+        code, lines = self.scan("# now\n- see `work/run9/gone.txt`\n")
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[0].startswith("FAIL PATH-MISSING"), lines)
+
+    def test_history_section_and_line_are_skipped(self) -> None:
+        text = "# now\n- removed `work/x/gone.txt`\n## Done\n- `work/y/gone.txt`\n"
+        self.assertEqual(self.scan(text)[1], [])
+
+    def test_wrong_sha_next_to_existing_file_is_fail(self) -> None:
+        bad = ("0" if self.sha[0] != "0" else "1") + self.sha[1:]
+        _, lines = self.scan("# now\n- `work/run1/a.txt` SHA-256 `%s`\n" % bad)
+        self.assertTrue(lines[0].startswith("FAIL SHA-FILE"), lines)
+        _, lines = self.scan("# now\n- `work/run1/a.txt` sha `%s`\n" % bad[:12])
+        self.assertTrue(lines[0].startswith("FAIL SHA-FILE"), lines)
+        _, lines = self.scan("# now\n- `work/run1/a.txt` sha `%s`\n" % self.sha[:12])
+        self.assertEqual(lines, [])
+
+    def test_dates_and_git_commits_are_not_hashes(self) -> None:
+        text = "# now\n- `work/run1/a.txt` sha 20261031 and commit `%s`\n" % ("ab" * 20)
+        self.assertEqual(self.scan(text)[1], [])
+
+    def test_short_path_relative_to_a_folder_named_earlier(self) -> None:
+        text = "# now\n- `work/run1/a.txt` first\n- later `run1/a.txt` short form\n"
+        self.assertEqual(self.scan(text)[1], [])
+
+    def test_declared_path_base(self) -> None:
+        text = "# now\nPath base: `work`\n- `run1/a.txt`\n"
+        self.assertEqual(self.scan(text)[1], [])
+
+    def test_broken_link_is_warn_only(self) -> None:
+        text = "# now\n- [x](work/nope.md) [ok](work/doc.md) [web](https://example.org/a)\n"
+        code, lines = self.scan(text)
+        self.assertEqual(len(lines), 1)
+        self.assertTrue(lines[0].startswith("WARN LINK-BROKEN"), lines)
+
+    def test_two_engine_versions_warn(self) -> None:
+        _, lines = self.scan("# now\n- engine UE 5.8.2 here\n- engine UE 5.9 there\n")
+        self.assertTrue(lines[0].startswith("WARN ENGINE-DUP"), lines)
+
+    def test_two_pins_in_two_files_warn(self) -> None:
+        other = self.base / "OTHER.md"
+        other.write_text("current pins `audit_v71`\n", encoding="utf-8")
+        _, lines = self.scan(
+            "# now\n- current pins `audit_v70`\n", ["--file-scan", str(other)]
+        )
+        self.assertTrue(any(x.startswith("WARN PIN-DUP") for x in lines), lines)
+
+    def test_big_file_needs_the_flag(self) -> None:
+        old, cs.BIG = cs.BIG, 3
+        self.addCleanup(setattr, cs, "BIG", old)
+        text = "# now\n- `work/run1/a.txt` sha256 `%s`\n" % ("f" * 64)
+        code, lines = self.scan(text)
+        self.assertEqual(code, 0)
+        self.assertTrue(lines[0].startswith("INFO SHA-FILE"), lines)
+        self.assertTrue(self.scan(text, ["--big"])[1][0].startswith("FAIL SHA-FILE"))
+
+    def test_without_base_the_file_rules_are_not_run(self) -> None:
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            cs.main([])
+        self.assertIn(
+            "PATH-MISSING",
+            [x for x in out.getvalue().splitlines() if x.startswith("NOT RUN")][-1],
+        )
 
 
 if __name__ == "__main__":

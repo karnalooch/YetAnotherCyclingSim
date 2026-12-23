@@ -8,7 +8,8 @@ different things. Nothing is written, no network is used, and git is only read
 
 Run:  python scripts/ops/check_state.py [options]     (see --help)
 Exit: 0 no finding, 1 at least one finding, 2 an input could not be read.
-Output: one line per finding, "RULE | A path:line text | B path:line text | why".
+Output: one line per finding, "FAIL|WARN|INFO RULE | A path:line text | B path:line text | why".
+Only PATH-MISSING and SHA-FILE can be FAIL; every text heuristic is WARN.
 A "NOT RUN" line names a rule that had no input; it is never a pass.
 
 Rules (general in form, with the hand-written part named):
@@ -27,6 +28,16 @@ Rules (general in form, with the hand-written part named):
               "excluded" side. Hand-written verb pairs.
   MAP-SHA     claimed map SHA against the file on disk, only with --hash-map
               (slow: reads the whole file).
+
+File rules, only with --base (what a file on disk can prove):
+  PATH-MISSING a path in backticks does not exist (FAIL). Skipped in history
+              sections and on history lines; "Path base: `dir`" declares a base.
+  SHA-FILE    a SHA-256 written next to an existing file differs from it (FAIL).
+              Full 64 hex always; shorter only on a line that says "sha"; files
+              over 200 MB only with --big.
+  LINK-BROKEN a relative markdown link does not resolve (WARN).
+  ENGINE-DUP  two different UE versions on present-tense lines (WARN).
+  PIN-DUP     one current label has different values in different files (WARN).
 """
 
 import argparse
@@ -309,6 +320,201 @@ def git_show(repo, sha, path):
     return r.stdout.decode("utf-8", "replace")
 
 
+# File rules: what a file on disk can prove. They run only with --base.
+HIST_HEAD = re.compile(r"histor|archive|previous|done\b|removed|retired|formerly", re.I)
+HIST_PATH = re.compile(
+    HIST.pattern.replace(r"|\b20\d\d-\d\d-\d\d\b|\bon \d{1,2}\b", ""), re.I
+)  # a date in the line does not hide a missing path
+TICK = re.compile(r"`([^`\n]+)`")
+MD_LINK = re.compile(r"(?<!!)\[[^\]\n]*\]\(([^)\s]+)\)")
+HEX = re.compile(r"\b([0-9a-f]{8,64})\b")
+PLACEHOLDER = re.compile(r"[*<>{}$|?\[\]]|\.\.\.|\bYYYY|\bNNN|\bv?N\b|\bX{2,}")
+BASE_DECL = re.compile(r"Path base\s*:\s*`([^`]+)`", re.I)
+BIG = 200 * 1024 * 1024
+
+
+def path_tokens(ln):
+    """(column, path) of backticked tokens that look like a file or folder path."""
+    out = []
+    for m in TICK.finditer(ln):
+        t = m.group(1).strip()
+        if re.search(r"\s", t) or PLACEHOLDER.search(t) or "://" in t:
+            continue
+        if t.startswith("-"):
+            continue
+        t = re.sub(r":\d+(?:-\d+)?$", "", t).split("#")[0]
+        if "/" not in t and "\\" not in t:
+            continue
+        drive = re.match(r"^[A-Za-z]:[\\/]", t)
+        if not (drive or re.search(r"\.\w{1,6}$", t) or t[-1] in "/\\"):
+            continue
+        out.append((m.start(1), t))
+    return out
+
+
+def resolve(tok, roots):
+    if re.match(r"^[A-Za-z]:[\\/]", tok) or os.path.isabs(tok):
+        return [tok]
+    return [os.path.join(r, tok) for r in roots]
+
+
+def sections(src):
+    """Yield (index, line, in_history_section)."""
+    hist = False
+    for i, ln in enumerate(src.lines):
+        if ln.startswith("#"):
+            hist = bool(HIST_HEAD.search(ln))
+        yield i, ln, hist
+
+
+def add_roots(roots, path, base):
+    """Later short paths in one file may be relative to a folder named earlier in it."""
+    d = os.path.dirname(path) if not os.path.isdir(path) else path
+    while d and not os.path.isdir(d) and os.path.dirname(d) != d:
+        d = os.path.dirname(d)
+    root = os.path.abspath(base)
+    while len(d) > len(root) and d.lower().startswith(root.lower()) and d not in roots:
+        roots.append(d)
+        d = os.path.dirname(d)
+
+
+def link_rule(s, here):
+    """LINK-BROKEN (WARN): relative markdown links that do not resolve from `here`."""
+    out = []
+    for i, ln in enumerate(s.lines):
+        for m in MD_LINK.finditer(ln):
+            t = m.group(1)
+            if re.match(r"^(?:[a-z]+:|#|//)", t) and not re.match(
+                r"^[A-Za-z]:[\\/]", t
+            ):
+                continue
+            t0 = t.split("#")[0].split("?")[0]
+            if not t0:
+                continue
+            tgt = t0 if os.path.isabs(t0) else os.path.join(here, t0)
+            if not os.path.exists(tgt):
+                f = find(
+                    "LINK-BROKEN",
+                    side(s, i, m.start()),
+                    "target " + tgt,
+                    "relative link does not resolve",
+                )
+                out.append(dict(f, sev="WARN"))
+    return out
+
+
+def file_rules(srcs, base, big=False):
+    """PATH-MISSING (FAIL), SHA-FILE (FAIL), LINK-BROKEN (WARN) for the Src objects given."""
+    out = []
+    for s in srcs:
+        here = getattr(s, "here", None) or os.path.dirname(os.path.abspath(s.label))
+        roots = [base, here]
+        for ln in s.lines:
+            roots += [os.path.join(base, m.group(1)) for m in BASE_DECL.finditer(ln)]
+        for i, ln, hsec in sections(s):
+            hist = hsec or bool(HIST_PATH.search(ln))
+            for m in TICK.finditer(ln):
+                t = m.group(1).strip()
+                if "/" in t and not re.search(r"\s", t) and not PLACEHOLDER.search(t):
+                    if "://" not in t:
+                        for c in resolve(t, roots):
+                            add_roots(roots, c.replace("/", os.sep), base)
+                            break
+            found = {}
+            for col, t in path_tokens(ln):
+                cands = resolve(t, roots)
+                ok = next((c for c in cands if os.path.exists(c)), None)
+                if ok:
+                    found[col] = ok
+                    add_roots(roots, ok, base)
+                elif not (hist or ln.lstrip().startswith("|")):
+                    f = find(
+                        "PATH-MISSING",
+                        side(s, i, col),
+                        "checked " + ", ".join(cands[:3]),
+                        "path does not exist: %s" % cands[0],
+                    )
+                    out.append(dict(f, sev="FAIL"))
+            if hist or not found:
+                continue
+            for m in HEX.finditer(ln):
+                h = m.group(1)
+                if len(h) == 40:
+                    continue  # a git commit, not a SHA-256
+                if len(h) < 64 and not (
+                    re.search(r"sha", ln, re.I) and re.search(r"[a-f]", h)
+                ):
+                    continue
+                before = [c for c in found if c < m.start()]
+                f = found[max(before) if before else min(found)]
+                if not os.path.isfile(f):
+                    continue
+                if os.path.getsize(f) > BIG and not big:
+                    note = find(
+                        "SHA-FILE",
+                        side(s, i, m.start()),
+                        f,
+                        "NOT CHECKED: file over 200 MB (use --big)",
+                    )
+                    out.append(dict(note, sev="INFO"))
+                    continue
+                real = sha256_file(f)
+                if not real.startswith(h):
+                    f2 = find(
+                        "SHA-FILE",
+                        side(s, i, m.start()),
+                        "%s sha256 %s" % (f, real[:16]),
+                        "written %s differs from the file on disk" % h[:16],
+                    )
+                    out.append(dict(f2, sev="FAIL"))
+        out += link_rule(s, here)
+    return out
+
+
+def engine_dup(srcs):
+    """Two different UE versions in present-tense lines of the files."""
+    seen = {}
+    for s in srcs:
+        for i, ln, hsec in sections(s):
+            if hsec or HIST.search(ln):
+                continue
+            for m in VERSION_RE.finditer(ln):
+                v = ".".join(m.group(1).split(".")[:2])
+                seen.setdefault(v, (s, i, m.start()))
+    if len(seen) < 2:
+        return []
+    (v1, p1), (v2, p2) = list(seen.items())[:2]
+    f = find(
+        "ENGINE-DUP",
+        side(*p1),
+        side(*p2),
+        "two engine versions in present-tense lines: %s and %s" % (v1, v2),
+    )
+    return [dict(f, sev="WARN")]
+
+
+def pin_dup(srcs, labels, previous=PREVIOUS):
+    """The same current label has different values in different files."""
+    out = []
+    for name, rx in labels:
+        vals = {}
+        for s in srcs:
+            for i, ln in enumerate(s.lines):
+                for m in current_clauses(ln, rx, previous):
+                    vals.setdefault(m.group(1), (s, i, m.start()))
+        if len(vals) > 1:
+            (v1, p1), (v2, p2) = list(vals.items())[:2]
+            f = find(
+                "PIN-DUP",
+                side(*p1),
+                side(*p2),
+                "two values for the current %s across files: %s and %s"
+                % (name, v1, v2),
+            )
+            out.append(dict(f, sev="WARN"))
+    return out
+
+
 def run(a):
     """Return (findings, not_run); (None, None) when an input cannot be read."""
     F, NR = [], []
@@ -373,6 +579,25 @@ def run(a):
                     )
     else:
         NR.append("MAP-SHA (needs --hash-map and --map-path; slow)")
+    if a.base:
+        scan = list(status) + ([ledger] if ledger else [])
+        for (
+            spec
+        ) in a.file_scan:  # FILE or FILE::DIR (DIR = where the file lives in its repo)
+            path, _, where = spec.partition("::")
+            x = Src.file(path, path)
+            if where:
+                x.here = where
+            scan.append(x)
+        F += file_rules(scan, a.base, a.big)
+        F += engine_dup(scan)
+        F += pin_dup(scan, labels, previous)
+    else:
+        NR.append(
+            "PATH-MISSING, SHA-FILE, LINK-BROKEN, ENGINE-DUP, PIN-DUP (needs --base)"
+        )
+    for f in F:
+        f.setdefault("sev", "WARN")
     return F, NR
 
 
@@ -435,6 +660,19 @@ def main(argv=None):
         help="regex with one capture group replacing the default map SHA claim",
     )
     p.add_argument(
+        "--base",
+        help="folder that relative paths in the files are resolved against; turns on the file rules",
+    )
+    p.add_argument(
+        "--file-scan",
+        action="append",
+        default=[],
+        help="more files for the file rules (repeatable): FILE or FILE::DIR, DIR = the folder the file lives in",
+    )
+    p.add_argument(
+        "--big", action="store_true", help="also hash files over 200 MB (SHA-FILE)"
+    )
+    p.add_argument(
         "--json", action="store_true", help="also print the findings as one JSON line"
     )
     a = p.parse_args(argv)
@@ -442,7 +680,9 @@ def main(argv=None):
     if F is None:
         return 2
     for f in F:
-        print("%s | A %s | B %s | %s" % (f["rule"], f["a"], f["b"], f["why"]))
+        print(
+            "%s %s | A %s | B %s | %s" % (f["sev"], f["rule"], f["a"], f["b"], f["why"])
+        )
     for n in NR:
         print("NOT RUN | %s" % n)
     if a.json:
@@ -451,7 +691,7 @@ def main(argv=None):
         "SUMMARY findings=%d not_run=%d (a finding is a hint, not a verdict)"
         % (len(F), len(NR))
     )
-    return 1 if F else 0
+    return 1 if any(f["sev"] != "INFO" for f in F) else 0
 
 
 if __name__ == "__main__":
