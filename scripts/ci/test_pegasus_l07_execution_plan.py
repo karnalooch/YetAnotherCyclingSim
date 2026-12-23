@@ -10,11 +10,28 @@ import json
 import re
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 REPO = Path(__file__).resolve().parents[2]
 GATES = REPO / "docs/tooling/sidefx/PEGASUS_L07_GATES_20261022.json"
 PLAN = REPO / "docs/tooling/sidefx/PEGASUS_L07_FINALE_20261022.md"
+RUN_URL = re.compile(
+    r"https://github\.com/karnalooch/YetAnotherCyclingSim/actions/runs/[0-9]+"
+)
 VALID_STATUS = {"PASS_BOUNDED", "PASS_DIAGNOSTIC", "PASS_FULL", "BLOCKED", "DEFERRED"}
+# The one reviewed packing statement. Any other wording needs a new review here.
+APPROVED_ORDP_CLAIM = (
+    "YACS_ADAPTATION: replacement CC0 maps packed R=AO, G=Roughness, "
+    "B=Displacement, A=AO (G08 receipt f6-ordp-slice-manifest.json, local only). "
+    "The original engine ORDp swizzle is UNKNOWN: "
+    "docs/assets/lesson07-sidefx-source-20261021/one-to-one-material-contract.json "
+    "holds no sampler swizzle."
+)
+# The document words two open gates differently from the JSON status.
+DOCUMENT_STATUS = {
+    ("G11", "PENDING OWNER REVIEW"): "BLOCKED",
+    ("G12", "DEFERRED AFTER M3"): "DEFERRED",
+}
 
 
 def load_plan() -> dict:
@@ -41,14 +58,35 @@ class Lesson07PlanTests(unittest.TestCase):
         for row in gates:
             self.assertTrue(row["title"].strip())
             self.assertTrue(row["not_proven"].strip())
+            # verified_runs are CI runs that anyone can open; a local path is not evidence
+            # a reviewer can check, so it lives in local_receipts_not_in_repo instead.
+            self.assertTrue(
+                all(RUN_URL.fullmatch(url) for url in row["verified_runs"]),
+                row["id"],
+            )
             self.assertTrue(
                 all(
-                    url.startswith(
-                        "https://github.com/karnalooch/YetAnotherCyclingSim/actions/runs/"
-                    )
-                    for url in row["verified_runs"]
-                )
+                    url.startswith("local://")
+                    for url in row.get("local_receipts_not_in_repo", [])
+                ),
+                row["id"],
             )
+            hashes = row.get("local_receipt_sha256", {})
+            self.assertEqual(
+                set(hashes), set(row.get("local_receipts_not_in_repo", [])), row["id"]
+            )
+            self.assertTrue(
+                all(
+                    value == "NOT_FOUND" or re.fullmatch(r"[a-f0-9]{64}", value)
+                    for value in hashes.values()
+                ),
+                row["id"],
+            )
+            if row["status"] == "PASS_FULL":
+                self.assertTrue(
+                    row["verified_runs"],
+                    f"{row['id']}: PASS_FULL needs at least one verified CI run",
+                )
 
     def test_phase_order_and_dag_acyclic(self) -> None:
         plan = load_plan()
@@ -103,10 +141,40 @@ class Lesson07PlanTests(unittest.TestCase):
                 "coast_sand_rocks_02",
             ],
         )
-        self.assertEqual(cc0["ue_ordp_packing_until_resolved"], "UNKNOWN")
+        self.assertEqual(cc0["ue_ordp_packing_until_resolved"], APPROVED_ORDP_CLAIM)
         self.assertIs(cc0["demo_terrain_resolution_2016_applies_to_real_16000"], False)
         self.assertIs(
             cc0["nonzero_demo_displacement_may_modify_accepted_height"], False
+        )
+
+    def test_ordp_claim_accepts_only_the_approved_sentence(self) -> None:
+        contract = "docs/assets/lesson07-sidefx-source-20261021/one-to-one-material-contract.json"
+        document = "docs/tooling/sidefx/PEGASUS_L07_FINALE_20261022.md"
+        packing = "R=AO, G=Roughness, B=Displacement"
+        for claim in (
+            f"SOURCE_VERIFIED: {packing} ({contract})",
+            "R=AO, G=Roughness",
+            "YACS_ADAPTATION: R=AO, G=Roughness",
+            f"SOURCE_VERIFIED: {packing} ({document})",
+            f"SOURCE_VERIFIED: ({contract}) {packing}",
+            f"NATIVE_VERIFIED: original engine swizzle is {packing}; nothing UNKNOWN",
+            "INFERRED: A=AO, not UNKNOWN",
+        ):
+            with self.subTest(claim=claim):
+                plan = load_plan()
+                plan["source_adaptations"]["ue_ordp_packing_until_resolved"] = claim
+                with patch.dict(globals(), load_plan=lambda plan=plan: plan):
+                    with self.assertRaises(AssertionError):
+                        self.test_exact_cc0_roles_and_no_assumed_ordp_channels()
+
+    def test_document_shows_the_same_gate_status(self) -> None:
+        rows = re.findall(
+            r"(?m)^\| (G\d\d) \| ([^|]+?) \|", PLAN.read_text(encoding="utf-8")
+        )
+        shown = {gate: DOCUMENT_STATUS.get((gate, text), text) for gate, text in rows}
+        self.assertEqual(len(rows), 13)
+        self.assertEqual(
+            shown, {row["id"]: row["status"] for row in load_plan()["gates"]}
         )
 
     def test_technical_pass_requires_every_verified_gate_and_visual_approval(
