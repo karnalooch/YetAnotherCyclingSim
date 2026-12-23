@@ -179,7 +179,7 @@
     {
       "file": "runner-space-recovery.yml",
       "state": "CURRENT",
-      "reason": "Deprecated manual guidance workflow on a GitHub-hosted runner. It performs no deletion and only prints the migration notice; the lifecycle contract test proves it cannot delete. Disk recovery moved to the owner desktop task in docs/tooling/YACS_STORAGE_AUTOCLEAN.md."
+      "reason": "Deprecated manual guidance workflow on a GitHub-hosted runner. It only prints the migration notice. The lifecycle contract test accepts only the reviewed text of this file, so any change to it needs a new review. Disk recovery moved to the owner desktop task in docs/tooling/YACS_STORAGE_AUTOCLEAN.md."
     },
     {
       "file": "sa-calobra-cliff-component230-pcgex.yml",
