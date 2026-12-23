@@ -59,7 +59,7 @@ endpoint is forbidden outside an explicit test fixture.
 | `reusable-stage3g-full.yml` | CURRENT | Frozen legacy compatibility regression; full legacy authoring only for actual legacy asset/spec/producer changes; never Sa Calobra admission |
 | `reusable-unreal.yml` | CURRENT | Code-only Unreal build + Automation |
 | `runner-monitor.yml` | CURRENT | Owner-only manual main-branch silent desktop companion deployment |
-| `runner-space-recovery.yml` | CURRENT | Owner-only manual main-branch runner recovery |
+| `runner-space-recovery.yml` | CURRENT | Deprecated guidance-only manual workflow on a hosted runner; performs no deletion (contract-tested) |
 | `sa-calobra-cliff-component230-pcgex.yml` | CURRENT | Retained topology and survey proof from #445; owner-only `[detail-native]` captures the v8 mask and bounded patch at two annotated cameras. The exclusive `[wholemap-material]` lane prepares the pinned full grid, verifies all 1024 native Landscape bindings, resolves Editor binary reuse through the existing compile/proof cache, and runs fresh material authoring and scene capture. `[material-closeout]` additionally saves the derived material consumer, reloads and renders it in separate fresh processes, then verifies source/checkout conservation. Run `37954100285` produced 43 preparation views, 8 diagnostics and 11 fresh saved-consumer originals; the owner accepted the material foundation and PR #446 merged. Cliff/PCGEx admission remains separate and performance is `DEFERRED_AFTER_M3`. Existing full topology and survey jobs are excluded from both bounded intents. |
 | `sa-calobra-world-data-acquire.yml` | CURRENT | Trusted exact-SHA self-hosted acquisition and receipt recovery for the active Issue #335 source contract |
 | `sa-calobra-world-data-cnig-probe.yml` | CURRENT | Hosted public CNIG catalogue/source-identity probe for the active Issue #335 acquisition branch |
@@ -70,6 +70,7 @@ endpoint is forbidden outside an explicit test fixture.
 | `stage3g-forest-target-density-performance.yml` | CURRENT | Paired target-density performance proof |
 | `stage3g-source-asset-audit.yml` | BROKER-MANAGED | Exact-SHA non-mutating source-asset/performance audit; manual dispatch is fallback |
 | `windows-probe.yml` | CURRENT | Cheap manual hosted-Windows probe |
+| `yacs-autoclean-static.yml` | CURRENT | Hosted static validation (parse without execution, non-deletion contract) of the owner desktop storage auto-clean scripts |
 | `yacs-editor-command.yml` | CURRENT | Owner-only issue-command remote-editor smoke |
 
 The two `UNKNOWN` native Passo Giau workflows are intentionally retained only as

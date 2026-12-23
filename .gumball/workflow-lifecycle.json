@@ -179,7 +179,7 @@
     {
       "file": "runner-space-recovery.yml",
       "state": "CURRENT",
-      "reason": "Owner-only manual main-branch self-hosted runner disk recovery."
+      "reason": "Deprecated manual guidance workflow on a GitHub-hosted runner. It performs no deletion and only prints the migration notice; the lifecycle contract test proves it cannot delete. Disk recovery moved to the owner desktop task in docs/tooling/YACS_STORAGE_AUTOCLEAN.md."
     },
     {
       "file": "sa-calobra-cliff-component230-pcgex.yml",
@@ -250,6 +250,11 @@
       "file": "windows-probe.yml",
       "state": "CURRENT",
       "reason": "Cheap generic manual GitHub-hosted Windows toolchain probe."
+    },
+    {
+      "file": "yacs-autoclean-static.yml",
+      "state": "CURRENT",
+      "reason": "Hosted windows-latest static validation of the owner desktop storage auto-clean scripts: PowerShell parse without execution and the non-deletion contract test. Runs only on pull requests that touch those scripts, the contract test or this workflow, or on manual dispatch; read-only permissions, no self-hosted runner."
     },
     {
       "file": "yacs-editor-command.yml",

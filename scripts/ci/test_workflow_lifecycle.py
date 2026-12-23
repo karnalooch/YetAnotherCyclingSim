@@ -14,6 +14,70 @@ RETIRED_STATES = {"HISTORICAL/RETIRED", "ONE-SHOT/DEAD"}
 ALL_STATES = ACTIVE_STATES | RETIRED_STATES
 
 
+FORBIDDEN_IN_RETIRED = (
+    "remove-item",
+    "rm ",
+    "rmdir",
+    "del ",
+    "erase",
+    "unlink",
+    "shutil",
+    "git clean",
+    "-x delete",
+    "--method delete",
+    "delete ",
+    "format-volume",
+    "robocopy",
+)
+
+
+def retired_recovery_violations(text: str) -> list[str]:
+    """Why a retired runner-space-recovery workflow could still delete (empty = cannot)."""
+    found: list[str] = []
+    lines = text.splitlines()
+    if re.findall(r"(?m)^on:\s*$", text) != ["on:"]:
+        found.append("missing on: block")
+    triggers = re.findall(r"(?m)^  ([a-z_]+):", text.split("permissions:")[0])
+    if triggers != ["workflow_dispatch"]:
+        found.append(f"triggers are {triggers}, only workflow_dispatch is allowed")
+    perms = re.search(r"(?m)^permissions:\n((?:  .+\n)+)", text)
+    if not perms or perms.group(1).strip() != "contents: read":
+        found.append("permissions must be exactly contents: read")
+    if len(re.findall(r"(?m)^  [A-Za-z0-9_-]+:\s*$", text.split("jobs:")[-1])) != 1:
+        found.append("exactly one job is allowed")
+    runs_on = re.findall(r"(?m)^\s+runs-on:\s*(.+)$", text)
+    if runs_on != ["ubuntu-latest"]:
+        found.append(f"runs-on is {runs_on}, only ubuntu-latest is allowed")
+    if (
+        re.search(r"(?m)^\s*-?\s*uses:", text)
+        or "secrets." in text
+        or "GITHUB_TOKEN" in text
+    ):
+        found.append("no uses:, secrets or token are allowed")
+    in_run = False
+    for line in lines:
+        stripped = line.strip()
+        if stripped.startswith("run:"):
+            in_run = True
+            command = stripped[4:].strip().lstrip("|>-").strip()
+            body = [command] if command else []
+        elif in_run and line.startswith("          "):
+            body = [stripped]
+        else:
+            in_run = False
+            body = [stripped[2:].strip()] if stripped.startswith("- run:") else []
+        for command in body:
+            if command and not command.startswith("echo "):
+                found.append(f"run line is not an echo: {command[:60]}")
+            lowered = command.lower()
+            found += [
+                f"forbidden word {w!r}" for w in FORBIDDEN_IN_RETIRED if w in lowered
+            ]
+    if not any(row.strip().startswith("echo ") for row in lines):
+        found.append("no notice is printed")
+    return found
+
+
 class WorkflowLifecycleContractTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
@@ -56,12 +120,37 @@ class WorkflowLifecycleContractTests(unittest.TestCase):
             with self.subTest(workflow=path.name):
                 self.assertIsNone(pattern.search(path.read_text(encoding="utf-8")))
 
-    def test_runner_recovery_is_explicit_owner_only_main_action(self) -> None:
+    def test_runner_space_recovery_is_retired_guidance_that_cannot_delete(self) -> None:
         text = (WORKFLOWS / "runner-space-recovery.yml").read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", text)
-        self.assertNotIn("push:", text)
-        self.assertIn("github.actor == github.repository_owner", text)
-        self.assertIn("github.ref == 'refs/heads/main'", text)
+        self.assertEqual(
+            retired_recovery_violations(text), [], "runner-space-recovery.yml"
+        )
+
+    def test_retired_recovery_checker_rejects_ways_to_delete_again(self) -> None:
+        good = (WORKFLOWS / "runner-space-recovery.yml").read_text(encoding="utf-8")
+        bad_cases = {
+            "deleting step": good + "      - run: Remove-Item -Recurse -Force C:/x\n",
+            "rm command": good.replace("echo 'Use", "rm -rf /tmp/x; echo 'Use"),
+            "uses an action": good.replace(
+                "    steps:\n", "    steps:\n      - uses: actions/checkout@v4\n"
+            ),
+            "push trigger": good.replace(
+                "workflow_dispatch:", "push:\n  workflow_dispatch:"
+            ),
+            "schedule trigger": good.replace(
+                "workflow_dispatch:", "schedule:\n    - cron: '0 * * * *'"
+            ),
+            "write permission": good.replace("contents: read", "contents: write"),
+            "extra permission": good.replace(
+                "contents: read", "contents: read\n  actions: write"
+            ),
+            "self-hosted runner": good.replace("ubuntu-latest", "self-hosted"),
+            "second job": good
+            + "  other:\n    runs-on: ubuntu-latest\n    steps: []\n",
+        }
+        for name, text in bad_cases.items():
+            with self.subTest(case=name):
+                self.assertTrue(retired_recovery_violations(text), name)
 
     def test_unknown_workflows_are_bounded_to_active_m3_transition(self) -> None:
         unknown = {row["file"] for row in self.rows if row["state"] == "UNKNOWN"}
