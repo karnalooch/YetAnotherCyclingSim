@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -534,6 +536,109 @@ class ChangeClassifierTests(unittest.TestCase):
             self.assertIn("ci_cost_class=heavy\n", emitted)
             self.assertIn("base_sha=PATHS_FILE\n", emitted)
             self.assertIn("head_sha=PATHS_FILE\n", emitted)
+
+
+class UeMcpSecurityBaselineTests(unittest.TestCase):
+    """tools/ue-mcp must be scanned without selecting any other lane."""
+
+    OTHER_LANES = ("python", "cpp", "ci", "ue_code", "asset_full", "unknown")
+
+    def git(self, *arguments: str) -> str:
+        return subprocess.run(
+            ["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid"]
+            + ["-c", "commit.gpgsign=false", "-C", self.root, *arguments],
+            check=True,
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+
+    def classify(self, before: dict[str, str], after: dict[str, str]):
+        """Commit two trees and classify the real git diff between them."""
+        with tempfile.TemporaryDirectory() as directory:
+            self.root = directory
+            self.git("init", "-q")
+            commits = []
+            for tree in (before, after):
+                self.git("rm", "-rq", "--ignore-unmatch", ".")
+                for name, content in tree.items():
+                    path = Path(directory) / name
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(content, encoding="utf-8")
+                self.git("add", "-A")
+                self.git("commit", "-q", "--allow-empty", "-m", "tree")
+                commits.append(self.git("rev-parse", "HEAD"))
+            previous = os.getcwd()
+            os.chdir(directory)
+            try:
+                return cc.classify_git_changes(*commits)
+            finally:
+                os.chdir(previous)
+
+    def assert_security_only(self, result: cc.Classification) -> None:
+        self.assertTrue(result.security_base)
+        for lane in self.OTHER_LANES:
+            self.assertFalse(getattr(result, lane), lane)
+        self.assertEqual(result.unreal_execution_class, "static")
+        self.assertNotEqual(result.ci_cost_class, "heavy")
+
+    def test_dependency_and_tool_code_changes_are_scanned(self):
+        for path in (
+            "tools/ue-mcp/package.json",
+            "tools/ue-mcp/package-lock.json",
+            "tools/ue-mcp/guards/YacsTextureGuard.js",
+        ):
+            with self.subTest(path=path):
+                self.assert_security_only(cc.classify_paths([path]))
+
+    def test_documentation_only_change_is_not_scanned(self):
+        for paths in (
+            ["tools/ue-mcp/README.md"],
+            ["docs/ROADMAP.md", "tools/ue-mcp/README.md"],
+        ):
+            with self.subTest(paths=paths):
+                self.assertFalse(cc.classify_paths(paths).security_base)
+
+    def test_documentation_does_not_hide_a_dependency_change(self):
+        self.assert_security_only(
+            cc.classify_paths(["docs/ROADMAP.md", "tools/ue-mcp/package-lock.json"])
+        )
+
+    def test_deleted_file_is_scanned(self):
+        keep = {"docs/a.md": "a\n"}
+        paths, result = self.classify(
+            {**keep, "tools/ue-mcp/package.json": "{}\n"}, keep
+        )
+        self.assertEqual(paths, ["tools/ue-mcp/package.json"])
+        self.assert_security_only(result)
+
+    def test_file_moved_into_ue_mcp_is_scanned(self):
+        text = "line\n" * 30
+        paths, result = self.classify(
+            {"docs/tool.js": text}, {"tools/ue-mcp/tool.js": text}
+        )
+        self.assertEqual(paths, ["tools/ue-mcp/tool.js"])
+        self.assert_security_only(result)
+
+    def test_file_moved_out_of_ue_mcp_is_scanned(self):
+        text = "line\n" * 30
+        paths, result = self.classify(
+            {"tools/ue-mcp/tool.js": text}, {"docs/tool.js": text}
+        )
+        self.assertEqual(paths, ["docs/tool.js"])
+        self.assert_security_only(result)
+        self.assertTrue(result.docs_only)
+
+    def test_documentation_moved_out_of_ue_mcp_is_not_scanned(self):
+        text = "line\n" * 30
+        _, result = self.classify(
+            {"tools/ue-mcp/NOTES.md": text}, {"docs/NOTES.md": text}
+        )
+        self.assertFalse(result.security_base)
+
+    def test_internal_flag_is_not_an_output(self):
+        result = cc.classify_paths(["tools/ue-mcp/package.json"])
+        self.assertTrue(result.security_only)
+        self.assertNotIn("security_only", result.outputs())
 
 
 class HostedConfigurationRoutingTests(unittest.TestCase):
