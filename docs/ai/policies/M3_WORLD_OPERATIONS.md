@@ -10,6 +10,12 @@ This supersedes the 2026-10-16 "Houdini-first" executor wording and the
 2026-10-20 "Houdini FIRST" restatement wherever they differ. Earlier text is
 kept as history. Source: owner decision 2026-12-18, option B of
 `work/yacs-studio-20261218/studio03/FABLE_PROPOSAL_houdini_python_unreal_split_v1.md` §3.
+The written D2 approval in point 3 comes from the D2 amendment of 2026-12-18,
+`work/golden_km_visual_v1/FABLE_PLAN_fresh_map_20261211_AMENDMENT_20261218_D2.md`.
+That amendment does not cover point 7. Its additions to §3 (STUDIO-04 and the
+narrow reading of the 2026-12-13 direction) are recorded in the coordinator's
+handoff of the same day,
+`work/yacs-studio-20261218/studio03/docs_update/HANDOFF_archiwista_split.md`.
 
 Houdini remains the primary tool for procedural creation of world geometry.
 Python prepares data, computes and validates. Unreal handles integration,
@@ -43,9 +49,9 @@ Clarifications:
    The 2026-12-13 direction applies narrowly: Houdini does not block Unreal
    sessions or offline work.
 8. Owner decision 2026-12-23 (priority), English translation: "maximum use of Nanite and PCG in UE 5.9 is the absolute priority". Original (Polish): "maksymalnie nanite i pcg w ue 5.9 to priorytet absolutny". Rules: `work/yacs-studio-20261218/grafik/NANITE_PCG_PRIORITY_v1.md`. Not an approval of any look, map save or generator.
-9. Owner decision 2026-12-23 (exception to option B of 2026-12-18), English translation: "if you can improve the geometry now in UE without Houdini, we do it in UE". Original (Polish): "jeżeli dasz radę poprawić geometrię teraz bez houdiniego w ue to robimy w ue". Scope: wall relief and steep terrain form near the route only; Houdini stays allowed, is not required and blocks nothing. Not covered: a new terrain, road or world generator, the road and its contact zone, the old consumer map, source LiDAR/DTM data. Scope text: `work/yacs-studio-20261218/grafik/WALL_GEOMETRY_IN_UE_v1.md`. Not an approval of any look, map save or generator.
+9. Owner decision 2026-12-23 (exception to option B of 2026-12-18), English translation: "if you can improve the geometry now in UE without Houdini, we do it in UE". Original (Polish): "jeżeli dasz radę poprawić geometrię teraz bez houdiniego w ue to robimy w ue". Working interpretation by the coordinator, NOT CONFIRMED by the owner and not a rule: it is read as covering only wall relief and steep terrain form near the route, with Houdini still allowed and not required, and as not covering a new terrain, road or world generator, the road and its contact zone, the old consumer map, or source LiDAR/DTM data. Until the owner confirms it, the owner's quoted sentence is the only authority, and work outside this reading needs a question to the owner. Scope text: `work/yacs-studio-20261218/grafik/WALL_GEOMETRY_IN_UE_v1.md`. Not an approval of any look, map save or generator.
 
-### Houdini-first rebuild and SideFX source fidelity — 2026-10-16
+### Houdini-first rebuild and SideFX source fidelity — 2026-10-16 (history; superseded in part 2026-12-18 by the split above)
 
 The owner explicitly selected Houdini as the primary terrain/road/world authoring executor and requested traceable use of the original SideFX tutorials, transcripts and supplied HIP/HDA materials. Follow the [Houdini/SideFX workflow](../../../docs/tooling/sidefx/README.md) and its complete source concordance. Do not substitute a custom generator; research an official SideFX solution for a missing stage, then stop the dependent work if the gap remains unresolved.
 
