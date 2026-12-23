@@ -150,6 +150,27 @@ of Service and API Policy:
 - https://www.strava.com/legal/terms
 - https://www.strava.com/legal/api_policy
 
+## Cyclist motion capture dataset (Zenodo 10668611)
+
+Source: "Dataset of Motion Capture of Cyclists" by Panayiotis Kyriakou, Yiorgos
+Chrysanthou and Marios Kyriakou (2024), https://doi.org/10.5281/zenodo.10668611,
+licensed CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. The retained
+provider response declares `cc-by-4.0`.
+
+Status: the dataset is kept in the unpublished local workspace and is not committed to
+this repository. `docs/legal/DEPENDENCY_PROVENANCE.md` records that it was acquired and
+not imported into Unreal. It is NOT CONFIRMED whether the committed test asset
+`Content/Tests/CyclistPreview/test_cyclist` (issue 375) contains motion derived from it;
+no record in the repository shows that either way. If it does, or if motion from this
+dataset is used in the game, the following credit applies:
+
+> Animation based on "Dataset of Motion Capture of Cyclists" by Panayiotis Kyriakou,
+> Yiorgos Chrysanthou and Marios Kyriakou (2024), https://doi.org/10.5281/zenodo.10668611,
+> CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Modified: retargeted and edited.
+
+If it is used, only the motion (BVH) is taken; participant metadata and GPX training
+files are not redistributed.
+
 ## Unreal Engine
 
 YACS is built with Unreal Engine. Unreal Engine itself is not vendored in this
@@ -186,6 +207,8 @@ license-artifact ambiguity. Its current provenance status is tracked in
 Source: https://www.cartociudad.es/geocoder/api/geocoder/find?q=Ma-2141
 
 CC BY 4.0 www.scne.es/productos.html#CartoCiudad
+
+Obra derivada de CartoCiudad Continua CC-BY 4.0 scne.es
 
 The immutable response is included for source/topology review. Metric lengths
 and coordinates are derived by projection from service EPSG:4326 to EPSG:25831.
