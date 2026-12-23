@@ -15,7 +15,7 @@ import json
 import os
 import subprocess
 import sys
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path, PurePosixPath
 from typing import Iterable
 
@@ -137,10 +137,25 @@ class Classification:
     asset_only: bool = False
     asset_full: bool = False
     stage3g_authoring: bool = False
+    # Internal: raises security_base only. outputs() leaves it out, so it can
+    # never select another lane.
+    security_only: bool = False
 
     @property
     def security_base(self) -> bool:
-        return self.python or self.cpp or self.ci or self.ue_code or self.unknown
+        return (
+            self.python
+            or self.cpp
+            or self.ci
+            or self.ue_code
+            or self.unknown
+            or self.security_only
+        )
+
+    def outputs(self) -> dict[str, bool]:
+        values = asdict(self)
+        del values["security_only"]
+        return values
 
     @property
     def ci_cost_class(self) -> str:
@@ -334,6 +349,7 @@ def classify_paths(paths: Iterable[str]) -> Classification:
     unknown = False
     asset_full = False
     stage3g_authoring = False
+    security_only = False
 
     for path in normalized:
         matched = False
@@ -361,6 +377,8 @@ def classify_paths(paths: Iterable[str]) -> Classification:
         if _is_ue_tooling(path):
             ue_tooling = True
             matched = True
+            # Dependencies and code of editor tooling can be vulnerable too.
+            security_only = security_only or not _is_docs(path)
         if _is_unreal_compile_input(path):
             unreal_compile = True
             unreal_runtime = True
@@ -408,6 +426,7 @@ def classify_paths(paths: Iterable[str]) -> Classification:
         asset_only=asset_only,
         asset_full=asset_full,
         stage3g_authoring=stage3g_authoring,
+        security_only=security_only,
     )
 
 
@@ -420,6 +439,31 @@ def git_changed_paths(base: str, head: str) -> list[str]:
         text=True,
     )
     return [line.strip() for line in completed.stdout.splitlines() if line.strip()]
+
+
+def git_moved_from_paths(base: str, head: str) -> list[str]:
+    """Old paths of moved files; git_changed_paths reports only the new ones."""
+    completed = subprocess.run(
+        ["git", "diff", "--name-status", "-z", "--find-renames", "--diff-filter=R"]
+        + [base, head],
+        check=True,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        text=True,
+        encoding="utf-8",
+    )
+    # Every entry is: status, old path, new path.
+    return completed.stdout.split("\0")[1::3]
+
+
+def classify_git_changes(base: str, head: str) -> tuple[list[str], Classification]:
+    """Classify a diff; the old path of a moved file counts for security only."""
+    paths = git_changed_paths(base, head)
+    classification = classify_paths(paths)
+    moved_from = git_moved_from_paths(base, head)
+    if moved_from and classify_paths(moved_from).security_base:
+        classification = replace(classification, security_only=True)
+    return paths, classification
 
 
 def full_static_classification() -> Classification:
@@ -618,7 +662,7 @@ def emit_github_output(
     base: str,
     head: str,
 ) -> None:
-    values = asdict(classification)
+    values = classification.outputs()
     values["security_base"] = classification.security_base
     with open(output_path, "a", encoding="utf-8") as handle:
         for key, value in values.items():
@@ -652,6 +696,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.paths_file:
             with open(args.paths_file, encoding="utf-8") as handle:
                 paths = [line.strip() for line in handle if line.strip()]
+            classification = classify_paths(paths)
             base = args.base or "PATHS_FILE"
             head = args.head or "PATHS_FILE"
         else:
@@ -661,8 +706,7 @@ def main(argv: list[str] | None = None) -> int:
                 )
             base = args.base
             head = args.head
-            paths = git_changed_paths(base, head)
-        classification = classify_paths(paths)
+            paths, classification = classify_git_changes(base, head)
 
     proof_mode = None
     compile_fingerprint = None
@@ -675,7 +719,7 @@ def main(argv: list[str] | None = None) -> int:
 
     payload = {
         "paths": paths,
-        **asdict(classification),
+        **classification.outputs(),
         "security_base": classification.security_base,
         "ci_cost_class": classification.ci_cost_class,
         "unreal_execution_class": classification.unreal_execution_class,
