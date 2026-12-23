@@ -208,7 +208,7 @@ Source: https://www.cartociudad.es/geocoder/api/geocoder/find?q=Ma-2141
 
 CC BY 4.0 www.scne.es/productos.html#CartoCiudad
 
-Obra derivada de CartoCiudad 2026 CC-BY 4.0 scne.es
+Obra derivada de CartoCiudad Continua CC-BY 4.0 scne.es
 
 The immutable response is included for source/topology review. Metric lengths
 and coordinates are derived by projection from service EPSG:4326 to EPSG:25831.
