@@ -42,8 +42,8 @@ Clarifications:
    mandatory build path, is decided with the architecture (STUDIO-04), not here.
    The 2026-12-13 direction applies narrowly: Houdini does not block Unreal
    sessions or offline work.
-8. Owner decision 2026-12-23 (priority): "maksymalnie nanite i pcg w ue 5.9 to priorytet absolutny". Rules: `work/yacs-studio-20261218/grafik/NANITE_PCG_PRIORITY_v1.md`. Not an approval of any look, map save or generator.
-9. Owner decision 2026-12-23 (exception to option B of 2026-12-18): "jeżeli dasz radę poprawić geometrię teraz bez houdiniego w ue to robimy w ue". Scope: wall relief and steep terrain form near the route only; Houdini stays allowed, is not required and blocks nothing. Not covered: a new terrain, road or world generator, the road and its contact zone, the old consumer map, source LiDAR/DTM data. Scope text: `work/yacs-studio-20261218/grafik/WALL_GEOMETRY_IN_UE_v1.md`. Not an approval of any look, map save or generator.
+8. Owner decision 2026-12-23 (priority), English translation: "maximum use of Nanite and PCG in UE 5.9 is the absolute priority". Original (Polish): "maksymalnie nanite i pcg w ue 5.9 to priorytet absolutny". Rules: `work/yacs-studio-20261218/grafik/NANITE_PCG_PRIORITY_v1.md`. Not an approval of any look, map save or generator.
+9. Owner decision 2026-12-23 (exception to option B of 2026-12-18), English translation: "if you can improve the geometry now in UE without Houdini, we do it in UE". Original (Polish): "jeżeli dasz radę poprawić geometrię teraz bez houdiniego w ue to robimy w ue". Scope: wall relief and steep terrain form near the route only; Houdini stays allowed, is not required and blocks nothing. Not covered: a new terrain, road or world generator, the road and its contact zone, the old consumer map, source LiDAR/DTM data. Scope text: `work/yacs-studio-20261218/grafik/WALL_GEOMETRY_IN_UE_v1.md`. Not an approval of any look, map save or generator.
 
 ### Houdini-first rebuild and SideFX source fidelity — 2026-10-16
 
