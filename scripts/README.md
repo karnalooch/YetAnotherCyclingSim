@@ -16,6 +16,7 @@ Use the project Python environment (`.venv\Scripts\python.exe`) and PowerShell
 | Check the Windows build host | `pwsh -File scripts/runner/Test-YacsWindowsHost.ps1` | Read-only host/toolchain and 5 GiB minimum free-space check (not a render-space estimate) |
 | Bootstrap pinned PowerShell | `powershell -File scripts/runner/Install-YacsPortablePowerShell.ps1` | Installs/verifies PowerShell 7.6.6 under `D:\yacs\tools` without MSI/system PATH mutation |
 | Verify pinned Blender headless lane | `python scripts/blender/run_headless.py smoke` | Runs the Blender 4.5.9 bpy smoke job and emits workspace proof receipts |
+| Find outdated claims in status documents | `python scripts/ops/check_state.py --help` | Read-only text comparison (PR body SHA links, engine version, duplicate "current" values, map SHA); a finding is a hint for a person, not a verdict |
 | Inspect disposable runner outputs | `pwsh -File scripts/runner/Clear-YacsRunnerWorkspace.ps1` | Preview only; applying requires the exact inspected plan and an idle worker |
 | Install/update the runner tray monitor | `pwsh -File scripts/runner/Install-YacsRunnerMonitor.ps1 -Verify` | Installs the per-user task and verifies fresh monitor health |
 
