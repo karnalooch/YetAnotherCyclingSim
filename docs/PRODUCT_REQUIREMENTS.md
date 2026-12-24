@@ -1,7 +1,7 @@
 # YetAnotherCyclingSim — wymagania produktu
 
 **Wersja dokumentu:** 0.1  
-**Status:** Draft  
+**Status:** Draft. Dla mechanik jazdy pierwszeństwo ma `RIDING_MECHANICS.md` (decyzja właściciela 2026-12-24).  
 **Platforma pierwszego wydania:** Windows  
 **Sillish:** Unreal Engine 5  
 **Model produkcji:** projekt jednoosobowy wspomagany przez AI
@@ -129,6 +129,8 @@ Model powinien uwzględniać co najmniej:
 - rozpędzanie i utratę prędkości;
 - wpływ mokrej nawierzchni.
 
+W MVP kadencja służy animacji i ocenie zakrętu. Biegi po MVP, razem z trenażerem. Przy zerowej mocy nogi stają.
+
 Obliczenia fizyczne nie mogą zależeć od liczby klatek obrazu.
 
 ### 5.1 Road Physics Profile
@@ -153,7 +155,7 @@ Użytkownik otrzyma wartości domyślne i presety. Pełne parametry fizyczne bę
 
 ## 6. Technika pokonywania zakrętów
 
-Użytkownik nie steruje bezpośrednio kierownicą ani hamulcami.
+Użytkownik nie steruje bezpośrednio kierownicą ani hamulcami. Gra hamuje sama. Hamulec dla gracza to osobna decyzja na później. Umiejętność gracza to moment odpuszczenia mocy, a gra nie naprawia każdego błędu.
 
 Na wynik przejazdu zakrętu wpływają:
 
@@ -193,6 +195,8 @@ Planowane poziomy:
 3. Łagodna korekta toru lub prędkości.
 4. Pełne automatyczne zapobieganie poważnemu błędowi.
 
+Pomoc w jeździe ma dwa ustawienia, osobno: ile gra poprawia i ile pokazuje. Podstawowe hamowanie działa zawsze.
+
 System powinien nagradzać płynność, a nie tylko karać błędy.
 
 Każdy zakręt powinien otrzymać ocenę uwzględniającą:
@@ -203,6 +207,8 @@ Każdy zakręt powinien otrzymać ocenę uwzględniającą:
 - moment ponownego przyspieszenia;
 - prędkość wyjściową;
 - całkowitą stratę lub zysk czasu.
+
+Ocena zakrętu ma osiem składników, a strata czasu jest pokazana obok.
 
 ## 8. Kamera
 
@@ -574,6 +580,8 @@ Road Guidance Overlay powinien przede wszystkim odpowiadać na pytanie:
 **„Dlaczego system właśnie tak prowadzi rower lub dlaczego moja moc nie przekłada się teraz bezpośrednio na większą prędkość?”**
 
 Oznaczenia nie służą do ręcznego sterowania lewo/prawo. Gracz nadal nie ma bezpośredniego wejścia kierunkowego.
+
+Nawigacja ma być naturalna, bez dominujących komunikatów LEFT/RIGHT na HUD.
 
 ### Corner Guidance — zakres MVP
 

@@ -24,7 +24,7 @@ The central rules are:
 
 > **Performance is an engineering contract, not a final optimization pass. Design for scalability early, measure continuously, and optimize only when evidence shows a bottleneck.**
 
-The current MVP remains a single 20–30 minute Alpine route and single-player experience. The architecture should avoid choices that would make a future road network or multiplayer unnecessarily expensive to add later.
+The current MVP remains a single 20–30 minute route on the real Sa Calobra road (see `PRODUCT_REQUIREMENTS.md`) and single-player experience. The architecture should avoid choices that would make a future road network or multiplayer unnecessarily expensive to add later.
 
 ---
 

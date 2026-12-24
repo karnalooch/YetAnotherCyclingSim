@@ -3,6 +3,7 @@
 **Status:** authoritative delivery plan  
 **Current milestone:** **M3 — Route & World Foundation**  
 **Scope authority:** `PRODUCT_REQUIREMENTS.md`  
+**Riding mechanics authority:** `RIDING_MECHANICS.md` first, then `PRODUCT_REQUIREMENTS.md` (owner decision 2026-12-24)  
 **World-building method:** `WORLD_BUILDING_BIBLE.md`
 
 **Execution paused — 2026-10-10:** the owner requested an implementation stop,
@@ -51,7 +52,7 @@ M0 Repository Foundation          DONE
 M1 Physics Core                  DONE
 M2 Playable Runtime              DONE
 M3 Route & World Foundation      IN PROGRESS
-M4 Cornering Technique           BLOCKED by M3
+M4 Cornering Technique           PARTLY DONE (library built and tested, not used by the game); the rest BLOCKED by M3
 M5 HUD & Session
 M6 Rider, Bike & Cameras
 M7 World Content & Life
@@ -658,6 +659,8 @@ Documentation-only branches do not consume the implementation-branch limit.
 
 A later milestone must not silently pull product scope forward merely because a supporting technical spike is convenient.
 
+Approved additional track (owner decision 2026-12-24): work on the rider and the rider animation runs beside the current milestone. The order of the milestones does not change.
+
 ---
 
 ## 17. Post-MVP
@@ -666,7 +669,9 @@ Post-MVP ideas remain outside the M0-M10 delivery chain until MVP is stable.
 
 Examples already explored historically include multiplayer/pack dynamics, expanded technical rider profiles, additional guidance systems, larger content sets and deeper progression.
 
-Historical detailed specifications remain in the archived roadmap until they are promoted into dedicated post-MVP design documents.
+Riding mechanics, including group riding after the MVP, are specified in `RIDING_MECHANICS.md`. Other historical detailed specifications remain in the archived roadmap until they are promoted into dedicated post-MVP design documents.
+
+After the MVP, group riding comes first with computer-controlled riders; the network comes after that (owner decision 2026-12-24).
 
 ---
 

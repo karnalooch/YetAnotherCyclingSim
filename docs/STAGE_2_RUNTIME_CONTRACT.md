@@ -404,7 +404,7 @@ Do not introduce an arbitrary `DeltaSeconds` clamp merely to hide a hitch.
 
 If later profiling shows that pathological stalls can create an unacceptable
 catch-up burst, introduce an explicit, tested simulation-time policy as its own
-change. Such a policy must define whether time is slowed, queued, or discarded
+change. Such a policy must catch up bit by bit and must not discard simulation time (owner decision 2026-12-24); it must define whether the rest is slowed or queued
 and must never be hidden inside presentation code.
 
 For Stage 2, record/report notable hitches during validation rather than changing
