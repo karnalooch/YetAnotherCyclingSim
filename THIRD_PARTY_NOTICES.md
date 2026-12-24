@@ -171,6 +171,21 @@ dataset is used in the game, the following credit applies:
 If it is used, only the motion (BVH) is taken; participant metadata and GPX training
 files are not redistributed.
 
+## Rider look target poster
+
+Included image: `docs/assets/yacs_rider_poster.jpg`, shown on
+`docs/RIDER_LOOK_TARGET.md`. The large picture is an AI illustration made with
+Google Gemini from our own rider frame; the face is invented. The rider in our
+own frames uses the Blender Studio Human Base Meshes (CC0) as base body, and its
+pose comes from motion with this credit:
+
+> Animation based on "Dataset of Motion Capture of Cyclists" by Panayiotis Kyriakou,
+> Yiorgos Chrysanthou and Marios Kyriakou (2024), https://doi.org/10.5281/zenodo.10668611,
+> CC BY 4.0, https://creativecommons.org/licenses/by/4.0/. Modified: retargeted and edited.
+
+Kit and bike are own work. Provenance: `docs/legal/DEPENDENCY_PROVENANCE.md`,
+entry "Rider look target poster".
+
 ## Unreal Engine
 
 YACS is built with Unreal Engine. Unreal Engine itself is not vendored in this

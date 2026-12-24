@@ -92,6 +92,7 @@ The old Stage 3G / R4.1 / B.x vocabulary is historical. Existing workflow names 
 | Draw architecture/workflow diagrams | [`DIAGRAM_STYLE.md`](DIAGRAM_STYLE.md) | **Authoritative visual convention** |
 | Inspect shipped production world pipelines | [`PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md`](PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md) | **Evidence dossier** |
 | How riding works, alone and in a group | [`RIDING_MECHANICS.md`](RIDING_MECHANICS.md) | **Authoritative for riding mechanics; rules only, most of them not built** |
+| How the rider should look | [`RIDER_LOOK_TARGET.md`](RIDER_LOOK_TARGET.md) | **Look reference, not a scope or architecture authority** |
 | Road and cornering physics geometry | [`ROAD_PHYSICS_PROFILE.md`](ROAD_PHYSICS_PROFILE.md) | **Authoritative** |
 | Reusable world-authoring systems | [`YACS_WORLD_AUTHORING_LIBRARY.md`](YACS_WORLD_AUTHORING_LIBRARY.md) | **Authoritative implementation library** |
 | Asset plan / provenance | [`ASSET_PLAN.md`](ASSET_PLAN.md) | **Authoritative** |
@@ -215,6 +216,7 @@ Every top-level Markdown document in `docs/` must appear here.
 | [`PERFORMANCE_MULTIPLAYER_ARCHITECTURE.md`](PERFORMANCE_MULTIPLAYER_ARCHITECTURE.md) | Forward-looking architecture |
 | [`PRODUCT_REQUIREMENTS.md`](PRODUCT_REQUIREMENTS.md) | Product/MVP SSOT |
 | [`PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md`](PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md) | Production world-generation evidence dossier |
+| [`RIDER_LOOK_TARGET.md`](RIDER_LOOK_TARGET.md) | Rider look reference (poster); not an authority |
 | [`RIDING_MECHANICS.md`](RIDING_MECHANICS.md) | Riding mechanics SSOT |
 | [`ROADMAP.md`](ROADMAP.md) | M0-M10 delivery SSOT |
 | [`ROAD_PHYSICS_PROFILE.md`](ROAD_PHYSICS_PROFILE.md) | Road physics SSOT |

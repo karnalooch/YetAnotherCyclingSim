@@ -127,6 +127,22 @@ Graph and image identities plus runtime diagnostics are recorded per render.
 No upstream contribution is part of this task.
 
 
+### Rider look target poster — 2026-12-24
+
+**Included.** `docs/assets/yacs_rider_poster.jpg` (802,777 bytes, SHA-256
+`875ee72d6f731a9df06f3a33d6c09d4799904bb8217ec4a54f5a621b9c71f9fd`) is shown on
+[`RIDER_LOOK_TARGET.md`](../RIDER_LOOK_TARGET.md). The large picture on its right
+side is an AI illustration made with Google Gemini from one of our own rider
+frames; the face is invented and the picture is not a game frame. The exact
+model version and prompt are NOT RECORDED in this repository. The three small
+pictures and the layout are own work. The poster was reviewed by eye on
+2026-12-24: no third-party logo or brand mark and no photo of a real person
+was found. The rider shown in our own frames uses the Blender Studio Human Base
+Meshes (CC0) as base body and motion from the cyclist mocap dataset recorded in
+the next entry (CC BY 4.0; modified: retargeted and edited). No mesh, rig,
+clip or dataset byte is committed with the poster. It is a look reference
+only, not a game asset.
+
 ### Cyclist mocap research archive — 2026-10-04
 
 **Acquired; not imported into Unreal.** The existing local research folder was
