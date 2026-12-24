@@ -171,6 +171,24 @@ dataset is used in the game, the following credit applies:
 If it is used, only the motion (BVH) is taken; participant metadata and GPX training
 files are not redistributed.
 
+## Generic Cyclist Model (rider body reference)
+
+Included image: `docs/assets/yacs_rider_body_reference.jpg`, shown on
+`docs/RIDER_BODY_REFERENCE.md`. It is our own render of the Generic Cyclist
+Model, which is released under CC0. The model files are not included. The
+authors ask to be cited:
+
+> Terra, W., Brown, C., Vloemans, S., van der Waals, M., Sciacchitano, A., Burton, D.,
+> Thompson, M. C., & Huysmans, T. (2024). A Generic Cyclist Model for aerodynamic
+> investigation: Design, geometry & first aerodynamic analysis of a male time-trial and
+> sprint model. Journal of Wind Engineering and Industrial Aerodynamics, 252, 105829.
+> https://doi.org/10.1016/j.jweia.2024.105829
+>
+> Dataset: 4TU.ResearchData, https://doi.org/10.4121/a6bafb56-588e-40cd-a304-4a1cd61a312d
+
+Provenance: `docs/legal/DEPENDENCY_PROVENANCE.md`, entry "Generic Cyclist Model
+body reference".
+
 ## Rider look target poster
 
 Included image: `docs/assets/yacs_rider_poster.jpg`, shown on

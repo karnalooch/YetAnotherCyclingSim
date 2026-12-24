@@ -127,6 +127,25 @@ Graph and image identities plus runtime diagnostics are recorded per render.
 No upstream contribution is part of this task.
 
 
+### Generic Cyclist Model body reference — 2026-12-24
+
+**Reference.** The Generic Cyclist Model (Terra and others 2024, dataset
+<https://doi.org/10.4121/a6bafb56-588e-40cd-a304-4a1cd61a312d>, CC0; paper
+<https://doi.org/10.1016/j.jweia.2024.105829>) is the shape reference for the
+rider's body, described on [`RIDER_BODY_REFERENCE.md`](../RIDER_BODY_REFERENCE.md).
+The two STL files are not committed: `GCM_SPRINT.stl` (SHA-256
+`e8bd99eb1bb5e868251fb01e54249d64e91779ed4db2feba95b1b78f6be66368`) and
+`GCM_TT.stl` (SHA-256
+`d02d917b911c268322254d6386eac80e43011b559aa673c7dc655356cd0d0214`). The licence
+does not require a credit; the authors ask to be cited and we cite them.
+
+**Included.** `docs/assets/yacs_rider_body_reference.jpg` (177,692 bytes, SHA-256
+`10c6e9e006aa73e3190b15d2b8f3b5f95615568354d17f7dd85d063812b3360e`) is our own
+grey render of the two files, with our own layout and labels. No mesh or
+dataset byte is committed. No rider body fitted to the model is committed
+yet; such a body would be a derived work of a CC0 source and gets its own
+entry when it enters the repository.
+
 ### Rider look target poster — 2026-12-24
 
 **Included.** `docs/assets/yacs_rider_poster.jpg` (802,777 bytes, SHA-256
