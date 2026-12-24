@@ -22,6 +22,7 @@ The large picture on the right of the poster is the **look target** for the ride
 - Look and anatomy matter equally.
 - Never measure from the picture. Body dimensions come from the ANSUR II measurements.
 - The mouth is closed.
+- The shape of the body follows [`RIDER_BODY_REFERENCE.md`](RIDER_BODY_REFERENCE.md).
 - The rules of riding stay in [`RIDING_MECHANICS.md`](RIDING_MECHANICS.md). This page is only about how the rider looks.
 
 ## Known faults of the target: do not copy them
