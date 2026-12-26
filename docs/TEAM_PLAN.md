@@ -14,9 +14,9 @@ The plan joins them on a short piece first, then repairs the road, then carries 
 
 Neither draft has an accepted look. Station numbers below belong to the road draft.
 
-## Step 1: a joined sample of 100 m, and the rider in motion
+## Step 1: a joined sample of up to 100 m, and the rider in motion
 
-Place: 192–292 m. The fault list of the road draft has no entry between 192 and 262 m and four small edge drops on the right after that, the largest 0.49 m.
+Place: 192–292 m. The fault list of the road draft has no entry between 192 and 262 m and four small edge drops on the right after that, the largest 0.49 m. Here the road passes under its own loop through a stone arch. The arch model was made for the old road line, so the fit is checked first. If the new road does not pass through it, the sample moves to 736–789 m, a stretch of 53 m without an entry in the fault list. Neither the road nor the arch is moved to make them fit.
 
 - Look plan for the sample: asphalt and lines, ground, rock, plants, light. Only assets we already have.
 - One draft level with the new road, the terrain and that look, built in one shared Unreal session of at most two hours.
