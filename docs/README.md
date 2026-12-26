@@ -91,6 +91,7 @@ The old Stage 3G / R4.1 / B.x vocabulary is historical. Existing workflow names 
 | First full-route visual/data reference | [`SA_CALOBRA_MENUT_ROUTE_REFERENCE.md`](SA_CALOBRA_MENUT_ROUTE_REFERENCE.md) | **Evidence / candidate** |
 | Draw architecture/workflow diagrams | [`DIAGRAM_STYLE.md`](DIAGRAM_STYLE.md) | **Authoritative visual convention** |
 | Inspect shipped production world pipelines | [`PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md`](PRODUCTION_WORLD_ARCHITECTURE_REFERENCES.md) | **Evidence dossier** |
+| Order of work of the team, frozen on 2026-12-26 | [`TEAM_PLAN.md`](TEAM_PLAN.md) | **Work order inside the roadmap, not a scope or milestone authority** |
 | How riding works, alone and in a group | [`RIDING_MECHANICS.md`](RIDING_MECHANICS.md) | **Authoritative for riding mechanics; rules only, most of them not built** |
 | How the rider should look | [`RIDER_LOOK_TARGET.md`](RIDER_LOOK_TARGET.md) | **Look reference, not a scope or architecture authority** |
 | The shape of the rider's body | [`RIDER_BODY_REFERENCE.md`](RIDER_BODY_REFERENCE.md) | **Shape reference, not a scope or architecture authority** |
@@ -228,6 +229,7 @@ Every top-level Markdown document in `docs/` must appear here.
 | [`STAGE_2_RUNTIME_CONTRACT.md`](STAGE_2_RUNTIME_CONTRACT.md) | Runtime integration contract |
 | [`STAGE_3_ROUTE_CONTEXT_CONTRACT.md`](STAGE_3_ROUTE_CONTEXT_CONTRACT.md) | Route-context contract |
 | [`STAGE_3_ROUTE_GEOMETRY_CONTRACT.md`](STAGE_3_ROUTE_GEOMETRY_CONTRACT.md) | Route-geometry contract |
+| [`TEAM_PLAN.md`](TEAM_PLAN.md) | Frozen team work order, 2026-12-26; not a scope authority |
 | [`UE_MCP_WORLD_GENERATION.md`](UE_MCP_WORLD_GENERATION.md) | UE MCP world generation |
 | [`UNREAL_CI_RUNNER.md`](UNREAL_CI_RUNNER.md) | Current runner operations |
 | [`UNREAL_RUNNER_PHASE1.md`](UNREAL_RUNNER_PHASE1.md) | Runner rollout history |
